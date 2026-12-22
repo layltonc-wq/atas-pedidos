@@ -1,0 +1,707 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Atas e Pedidos</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: menu lateral azul-marinho no computador, barra inferior no celular; conteúdo em cartões claros com um único acento azul e dourado só para alertas e destaques. */
+:root{
+  --bg:#EDF1F7; --surface:#FFFFFF; --ink:#0F1B33; --muted:#5C6985; --line:#E0E6F0; --soft:#F5F7FB;
+  --navy:#0E2A5C; --navy2:#16407F; --on-navy:#E9EFFB; --on-navy-muted:#9DB2DA;
+  --brand:#1D5FDB; --brand-ink:#FFFFFF; --brand-soft:#E5EDFC;
+  --gold:#B8801F; --gold-soft:#FBF0D9;
+  --ok:#137A47; --ok-soft:#DFF3E8; --warn:#A35D07; --warn-soft:#FCEFD6; --bad:#BE3027; --bad-soft:#FBE3E0;
+  --sombra:0 1px 2px rgba(15,27,51,.05),0 6px 18px -8px rgba(15,27,51,.12);
+  --font:'IBM Plex Sans','Segoe UI',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+/* paletas: o seletor "Cor do sistema" troca estes valores */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--gold-soft);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.02em;text-align:center}
+.shell{max-width:1180px;margin:0 auto;display:block}
+.side{display:none}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(16px,env(safe-area-inset-left,0px)) 20px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 18px;flex-wrap:wrap;background:linear-gradient(160deg,var(--navy2),var(--navy));border-radius:0 0 24px 24px;color:#fff;box-shadow:0 14px 30px -18px rgba(14,42,92,.8)}
+.mtop .logo b{color:#fff}.mtop .logo small{color:var(--on-navy-muted)}.mtop .logo .m{background:rgba(255,255,255,.16);box-shadow:none}
+.mtop .perfil select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}.mtop .perfil select option{color:#111}
+.logo{display:flex;align-items:center;gap:11px;min-width:0}
+.logo .m{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--navy2),var(--navy));display:grid;place-items:center;color:#fff;box-shadow:0 4px 12px -4px rgba(14,42,92,.6)}
+.logo b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.logo small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.perfil{display:flex;gap:8px;flex-wrap:wrap}
+.perfil select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;min-width:0;max-width:100%}
+.main{min-width:0}
+.pag-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1.15}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px;max-width:60ch}
+.chipinfo{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--muted);box-shadow:var(--sombra)}
+.chipinfo i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+h2{font-size:16px;font-weight:800;letter-spacing:-.01em;margin:26px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:13px;align-items:center;box-shadow:var(--sombra);min-width:0}
+.kpi .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
+.kpi.alerta .ic{background:var(--gold-soft);color:var(--gold)}
+.kpi.ok .ic{background:var(--ok-soft);color:var(--ok)}
+.kpi span{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.kpi b{display:block;font-size:clamp(17px,1.7vw,21px);white-space:nowrap;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.grade{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--sombra);min-width:0}
+.card+.card{margin-top:12px}
+.grade .card+.card{margin-top:0}
+.linha{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.linha>div{min-width:0}
+.num{font-family:var(--mono);font-weight:600;font-size:13px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:var(--muted);font-family:var(--mono)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-aguardando{background:var(--warn-soft);color:var(--warn)}
+.p-aprovado{background:var(--brand-soft);color:var(--brand)}
+.p-ordem{background:#E8E4FA;color:#5A3FC2}
+.p-entregue{background:var(--ok-soft);color:var(--ok)}
+.p-recusado{background:var(--bad-soft);color:var(--bad)}
+.p-cancelado{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.barra{height:8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:12px 0 8px}
+.barra i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.barra i.alto{background:linear-gradient(90deg,#D9962B,#C27A0E)}
+.barra i.cheio{background:linear-gradient(90deg,#E0584E,var(--bad))}
+.valor{font-size:20px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:var(--brand-ink);border:none;border-radius:11px;padding:11px 18px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--brand) 55%,transparent)}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:transparent;color:var(--brand);border:1.5px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:var(--brand);background:var(--brand-soft)}
+.btn.neg{background:var(--bad-soft);color:var(--bad);box-shadow:none}
+.btn.cinza{background:var(--soft);color:var(--muted);border:1.5px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.peq{padding:8px 14px;font-size:13px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.itens{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.itens th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;background:var(--soft);border-bottom:1px solid var(--line)}
+.itens th:first-child{border-radius:9px 0 0 9px}.itens th:last-child{border-radius:0 9px 9px 0}
+.itens td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.itens tr:last-child td{border-bottom:none}
+.itens .d{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rolagem{overflow-x:auto}
+.passos{display:flex;list-style:none;padding:0;margin:16px 0 10px;counter-reset:p}
+.passos li{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--muted);position:relative;padding-top:34px;min-width:0;counter-increment:p}
+.passos li::before{content:counter(p);position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;z-index:1;color:var(--muted)}
+.passos li::after{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line)}
+.passos li:first-child::after{display:none}
+.passos li.feito{color:var(--ink)}
+.passos li.feito::before{content:"\2713";background:var(--brand);border-color:var(--brand);color:#fff}
+.passos li.feito::after{background:var(--brand)}
+.passos li.atual::before{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);content:counter(p)}
+.passos.rec li.feito::before{background:var(--bad);border-color:var(--bad)}
+.passos.can li.feito::before{background:var(--muted);border-color:var(--muted)}
+.passos.can li.feito::after{background:var(--muted)}
+.passos.rec li.feito::after{background:var(--bad)}
+.nota{border-radius:11px;padding:10px 13px;font-size:13px;margin-top:12px;display:flex;gap:9px;align-items:flex-start}
+.nota.warn{background:var(--warn-soft);color:var(--warn)}
+.nota.ok{background:var(--ok-soft);color:var(--ok)}
+.nota.bad{background:var(--bad-soft);color:var(--bad)}
+.nota.cinza{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.nota svg{width:18px;height:18px;margin-top:1px}
+.form-g{display:grid;gap:16px}
+.campo label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+select,input[type=text],input[type=number],input[type=password],input[type=email],textarea{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-width:0}
+.campo select,.campo input[type=text],.campo input[type=password],.campo input[type=email],textarea{width:100%}
+textarea{resize:vertical}
+.qtd{width:96px;text-align:right;font-weight:700}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.vazio{padding:34px 10px;text-align:center;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(8,14,28,.62);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px;overflow:auto;z-index:40}
+.modal .caixa{background:var(--surface);border-radius:20px;max-width:680px;width:100%;padding:22px;margin:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.doc{border:1.5px solid var(--ink);border-radius:6px;padding:22px;background:#fff;color:#111}
+.doc .brasao{width:46px;height:46px;border-radius:50%;border:2px solid #0E2A5C;display:grid;place-items:center;margin:0 auto 8px;color:#0E2A5C}
+.doc h3{margin:0;font-size:15px;text-align:center;letter-spacing:.04em}
+.doc .cab{text-align:center;color:#555;font-size:12px;margin-bottom:16px}
+.doc table{width:100%;border-collapse:collapse;font-size:13px}
+.doc th,.doc td{border:1px solid #bbb;padding:6px 8px;text-align:left}
+.doc th{background:#eef1f6}
+.doc .d{text-align:right}
+.doc .ass{display:flex;gap:28px;margin-top:34px}
+.doc .ass div{flex:1;border-top:1px solid #333;text-align:center;font-size:11.5px;padding-top:4px;color:#444}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:30;box-shadow:0 -6px 20px -12px rgba(15,27,51,.25)}
+.bnav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;position:relative;min-width:0;border-radius:12px}
+.bnav button[aria-current=true]{color:var(--brand);background:var(--brand-soft)}
+.cont{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:99px;background:var(--gold);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.donut svg{width:132px;height:132px;flex:none}
+.leg{display:grid;gap:8px;font-size:13.5px}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:10px;height:10px;border-radius:3px}
+.sair{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid rgba(255,255,255,.18);color:var(--on-navy);border-radius:11px;padding:9px 12px;font-weight:700;cursor:pointer;margin-top:4px}
+.sair:hover{background:rgba(255,255,255,.08)}
+.claro{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important}
+.linkbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.linkbox code{font-family:var(--mono);font-size:13px;word-break:break-all;flex:1;min-width:0}
+.pessoa{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.pessoa .av{width:42px;height:42px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:none}
+.pessoa select{max-width:100%}
+.entrada{min-height:calc(100vh - 40px);display:grid;grid-template-columns:1fr;gap:18px;padding-top:18px;align-items:stretch}
+.entrada .lado{background:linear-gradient(165deg,var(--navy2),var(--navy));color:#fff;border-radius:24px;padding:28px 26px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.entrada .lado .logo b{color:#fff}.entrada .lado .logo small{color:var(--on-navy-muted)}.entrada .lado .logo .m{background:rgba(255,255,255,.16);box-shadow:none}
+.entrada .lado h1{font-size:28px;line-height:1.15;max-width:16ch}
+.entrada .lado ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;color:var(--on-navy)}
+.entrada .lado li{display:flex;gap:10px;align-items:flex-start}
+.entrada .lado li svg{width:20px;height:20px;margin-top:1px;color:#9FC1FF}
+.entrada .form{display:grid;place-items:center}
+.entrada .form .card{width:100%;max-width:440px;padding:26px}
+.linklike{background:none;border:none;color:var(--brand);font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+@media (min-width:900px){
+  .entrada{grid-template-columns:1.05fr 1fr;gap:28px;padding-top:22px}
+  .entrada .lado{padding:44px}
+  .entrada .lado h1{font-size:36px}
+}
+@media (min-width:900px){
+  body{padding-block:0 40px}
+  .shell{display:grid;grid-template-columns:252px minmax(0,1fr);gap:28px;padding-top:22px;align-items:start}
+  .side{display:flex;flex-direction:column;position:sticky;top:22px;background:linear-gradient(175deg,var(--navy2),var(--navy) 55%);color:var(--on-navy);border-radius:22px;padding:20px 14px 16px;min-height:calc(100vh - 80px);box-shadow:0 18px 40px -20px rgba(14,42,92,.7)}
+  .side .logo{padding:2px 8px 22px}
+  .side .logo b{color:#fff}.side .logo small{color:var(--on-navy-muted)}
+  .side .logo .m{background:rgba(255,255,255,.14);box-shadow:none}
+  .side nav{display:grid;gap:4px}
+  .side nav button{display:flex;align-items:center;gap:12px;background:none;border:none;color:var(--on-navy-muted);padding:11px 12px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;text-align:left;position:relative}
+  .side nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side nav button[aria-current=true]{background:rgba(255,255,255,.14);color:#fff}
+  .side .cont{position:static;margin-left:auto}
+  .side .rod{margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .side .rod label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy-muted);margin-bottom:6px}
+  .side .rod select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;margin-bottom:8px}
+  .side .rod select option{color:#111}
+  .mtop,.bnav{display:none}
+  .grade{grid-template-columns:1fr 1fr}
+  h1{font-size:30px}
+}
+@media (max-width:600px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}.kpi b{font-size:19px}.kpi .ic{width:38px;height:38px}.chipinfo{display:none}}
+@media (max-width:420px){h1{font-size:23px}}
+@media (prefers-reduced-motion:no-preference){.card,.btn,.chip{transition:border-color .15s,background .15s,filter .15s}}
+
+/* ===== Visual do FarmaControl: tema claro, azul gov.br, IBM Plex Sans ===== */
+:root{
+  color-scheme:light;
+  --bg:#DCE6F5; --surface:#FFFFFF; --ink:#101B33; --text:#3C4A66; --muted:#5B6B8C; --faint:#94A3B8; --line:#E3E9F6; --soft:#EBF2FD; --tint-line:#CFE0FA;
+  --navy:#0A2D6E; --navy2:#0E3D96;
+  --brand:#1351B4; --brand-ink:#FFFFFF; --brand-soft:#EBF2FD;
+  --sombra:0 1px 2px rgba(15,23,42,.04),0 12px 28px -18px rgba(16,42,90,.22);
+}
+body{color:var(--text)}
+h1,h2,b,strong{color:var(--ink)}
+.logo .m{background:linear-gradient(135deg,#0A2D6E,#1351B4);border-radius:30%;box-shadow:0 3px 10px -2px rgba(13,27,75,.45),inset 0 1px 0 rgba(255,255,255,.18);position:relative;overflow:hidden}
+.logo .m::after{content:"";position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0))}
+.logo .fc-mark{font-family:'IBM Plex Sans','Segoe UI',sans-serif;font-weight:800;font-size:16px;letter-spacing:-.03em;color:#fff;position:relative;z-index:1}
+.logo b{color:var(--ink)}
+.kpi{flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px}
+.kpi>div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi b{order:1;font-size:clamp(16px,4.6vw,24px);white-space:nowrap;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi span{order:2;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .ic{width:38px;height:38px;border-radius:12px}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn{border-radius:12px;box-shadow:none;transition:background .18s,box-shadow .18s}
+.btn:hover{filter:none;background:#0E3D96;box-shadow:0 4px 14px rgba(19,81,180,.38)}
+.btn.sec,.btn.cinza,.btn.neg{box-shadow:none}
+.btn.sec:hover{background:var(--soft);box-shadow:none}
+.card{border-radius:16px}
+.mtop{background:#fff;color:var(--ink);border-radius:0;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);border-bottom:1px solid var(--line)}
+.mtop .logo b{color:var(--ink)}.mtop .logo small{color:var(--muted)}
+.mtop .perfil select{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.claro{background:var(--soft)!important;color:var(--brand)!important;border:1px solid var(--tint-line)!important}
+.bnav{height:auto;border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.bnav button{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);border-radius:0}
+.bnav button[aria-current=true]{background:transparent;color:var(--brand)}
+.bnav button[aria-current=true]::before{content:"";position:absolute;top:-6px;left:20%;right:20%;height:2.5px;background:var(--brand);border-radius:0 0 3px 3px}
+.cont{background:#DC2626}
+.passos li.atual::before{background:var(--soft)}
+.entrada .lado{background:linear-gradient(160deg,#EBF2FD,#FFFFFF);color:var(--text);border:1px solid var(--line);box-shadow:var(--sombra)}
+.entrada .lado h1{color:var(--ink)}
+.entrada .lado .logo b{color:var(--ink)}.entrada .lado .logo small{color:var(--muted)}
+.entrada .lado ul{color:var(--text)}
+.entrada .lado li svg{color:var(--brand)}
+@media (min-width:900px){
+  .side{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--sombra);border-radius:20px}
+  .side .logo b{color:var(--ink)}.side .logo small{color:var(--muted)}
+  .side nav button{color:var(--muted)}
+  .side nav button:hover{background:var(--soft);color:var(--brand)}
+  .side nav button[aria-current=true]{background:var(--soft);color:var(--brand)}
+  .side .rod{border-top:1px solid var(--line)}
+  .side .rod label{color:var(--muted)}
+  .side .rod select{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+  .side .rod select option{color:#111}
+  .sair{border:1px solid var(--line);color:var(--muted)}
+  .sair:hover{background:var(--soft);color:var(--brand)}
+}
+
+.side .logo .m,.mtop .logo .m,.entrada .lado .logo .m{background:linear-gradient(135deg,#0A2D6E,#1351B4);box-shadow:0 3px 10px -2px rgba(13,27,75,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+</style>
+</head><body>
+
+<div class="aviso">ESBOÇO PARA VALIDAÇÃO · dados fictícios · nada aqui é gravado · versão 12</div>
+<div class="shell" id="app"></div>
+
+<script>
+(function(){
+'use strict';
+var HOJE=new Date();
+function d(s){return new Date(s+'T12:00:00');}
+function hojeLocal(){var x=HOJE;return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function dias(a){return Math.round((d(a)-d(hojeLocal()))/864e5);}
+function brl(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtD(s){return d(s).toLocaleDateString('pt-BR');}
+var IC={
+ painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+ atas:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+ pedidos:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M9 12h6M9 16h4"/>',
+ novo:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ saldo:'<path d="M3 7h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l2-3h14l2 3"/><path d="M16 13h2"/>',
+ relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ espera:'<path d="M6 3h12M6 21h12M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4"/>',
+ contrato:'<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+ aviso:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+ certo:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ guia:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>',
+ equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.9 0 5 1.9 5 4.8"/>',
+ sair:'<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M16 8l4 4-4 4M20 12H9"/>',
+ marca:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/>'
+};
+function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';}
+
+var SECRETARIAS=['Saúde','Educação','Assistência Social'];
+var atas=[
+ {id:'a1',num:'012/2026',forn:'Distribuidora Vida Ltda',obj:'Material de escritório e papelaria',fim:'2027-03-10',itens:[
+  {c:1,d:'Papel A4 75g, resma 500 folhas',un:'RM',p:24.9,teto:2000,usado:1250},
+  {c:2,d:'Caneta esferográfica azul, caixa 50 un.',un:'CX',p:31.5,teto:300,usado:120},
+  {c:3,d:'Pasta suspensa, pacote 25 un.',un:'PCT',p:62,teto:150,usado:40}]},
+ {id:'a2',num:'007/2026',forn:'Alimentos do Vale ME',obj:'Gêneros alimentícios para a merenda escolar',fim:'2026-12-28',itens:[
+  {c:1,d:'Arroz tipo 1, pacote 5 kg',un:'PCT',p:27.8,teto:1200,usado:900},
+  {c:2,d:'Feijão carioca, pacote 1 kg',un:'PCT',p:8.4,teto:3000,usado:2350},
+  {c:3,d:'Macarrão espaguete, pacote 500 g',un:'PCT',p:4.2,teto:2500,usado:1400}]},
+ {id:'a3',num:'021/2026',forn:'Construtora Alfa Ltda',obj:'Material de construção para manutenção de prédios públicos',fim:'2027-06-30',itens:[
+  {c:1,d:'Cimento CP-II 50 kg',un:'SC',p:39.9,teto:1500,usado:310},
+  {c:2,d:'Tinta acrílica 18 L, branco',un:'LT',p:289,teto:120,usado:20},
+  {c:3,d:'Telha cerâmica',un:'UN',p:2.3,teto:20000,usado:4000}]},
+ {id:'a4',num:'003/2026',forn:'MedSul Hospitalar Ltda',obj:'Material médico-hospitalar',fim:'2027-01-20',itens:[
+  {c:1,d:'Luva de procedimento, caixa 100 un.',un:'CX',p:34.5,teto:800,usado:520},
+  {c:2,d:'Seringa 10 ml, caixa 100 un.',un:'CX',p:48,teto:400,usado:260},
+  {c:3,d:'Máscara cirúrgica, caixa 50 un.',un:'CX',p:19.9,teto:600,usado:180}]},
+ {id:'a5',num:'COT-COZINHAS',forn:'Fornecedor a definir (exemplo a partir de cotação)',obj:'Gêneros alimentícios para as cozinhas · 78 itens',fim:'2027-11-24',itens:[
+  {c:1,d:"Batata inglesa",un:"KG",p:6.07,teto:5000,usado:900},
+  {c:2,d:"Batata doce",un:"KG",p:6.02,teto:12000,usado:2500},
+  {c:3,d:"Macaxeira",un:"KG",p:6.15,teto:12000,usado:2000},
+  {c:4,d:"Inhame",un:"KG",p:8.19,teto:12000,usado:1800},
+  {c:5,d:"Cenoura",un:"KG",p:5.02,teto:3000,usado:600},
+  {c:6,d:"Cebola",un:"KG",p:6.58,teto:3000,usado:0},
+  {c:7,d:"Chuchu",un:"KG",p:4.35,teto:3000,usado:0},
+  {c:8,d:"Pimentão",un:"KG",p:6.89,teto:2000,usado:0},
+  {c:9,d:"Tomate",un:"KG",p:9.36,teto:3000,usado:0},
+  {c:10,d:"Coentro",un:"UN",p:3.71,teto:3000,usado:0},
+  {c:11,d:"Alho",un:"KG",p:22.42,teto:700,usado:0},
+  {c:12,d:"Alface",un:"UN",p:3.93,teto:2000,usado:0},
+  {c:13,d:"Repolho",un:"KG",p:5,teto:3000,usado:0},
+  {c:14,d:"Beterraba",un:"KG",p:5.23,teto:3000,usado:0},
+  {c:15,d:"Jerimum",un:"KG",p:4.8,teto:3000,usado:0},
+  {c:16,d:"Vagem",un:"KG",p:16.03,teto:1000,usado:0},
+  {c:17,d:"Pepino",un:"KG",p:7.02,teto:1000,usado:0},
+  {c:18,d:"Fígado verde bovino",un:"KG",p:17.53,teto:8000,usado:1200},
+  {c:19,d:"Carne bovina paleta",un:"KG",p:32.04,teto:6000,usado:900},
+  {c:20,d:"Pertence",un:"KG",p:8.44,teto:4000,usado:0},
+  {c:21,d:"Salsicha",un:"KG",p:10.87,teto:2000,usado:0},
+  {c:22,d:"Rojão",un:"KG",p:39.68,teto:4000,usado:0},
+  {c:23,d:"Frango inteiro",un:"KG",p:12.24,teto:8000,usado:0},
+  {c:24,d:"Calabresa",un:"KG",p:25.91,teto:3000,usado:0},
+  {c:25,d:"Charque ponta de agulha",un:"KG",p:40.01,teto:3500,usado:0},
+  {c:26,d:"Ovo",un:"BDJ",p:15.88,teto:1500,usado:0},
+  {c:27,d:"Osso bovino para sopa",un:"KG",p:27.16,teto:5000,usado:0},
+  {c:28,d:"Peixe em posta",un:"KG",p:22.46,teto:5000,usado:0},
+  {c:29,d:"Peito de frango",un:"KG",p:20.23,teto:8000,usado:1600},
+  {c:30,d:"Coxa sobrecoxa",un:"KG",p:9.06,teto:6000,usado:0},
+  {c:31,d:"Carne moída",un:"KG",p:26.19,teto:4000,usado:0},
+  {c:32,d:"Soja",un:"UN",p:4.54,teto:2000,usado:0},
+  {c:33,d:"Toscana de frango",un:"KG",p:20.92,teto:2000,usado:0},
+  {c:34,d:"Carne bovina tipo Chambaril",un:"KG",p:21.46,teto:3000,usado:0},
+  {c:35,d:"Bisteca suína",un:"KG",p:17.99,teto:3000,usado:0},
+  {c:36,d:"Arroz parboilizado",un:"KG",p:4.28,teto:5000,usado:800},
+  {c:37,d:"Macarrão",un:"PCT",p:4.29,teto:12000,usado:0},
+  {c:38,d:"Milho de mungunzá",un:"PCT",p:3.36,teto:5000,usado:0},
+  {c:39,d:"Feijão carioca",un:"KG",p:7.58,teto:3000,usado:0},
+  {c:40,d:"Feijão macassar",un:"KG",p:6.69,teto:3000,usado:0},
+  {c:41,d:"Feijão preto",un:"KG",p:7.6,teto:3000,usado:0},
+  {c:42,d:"Flocão de milho",un:"PCT",p:2.03,teto:10000,usado:0},
+  {c:43,d:"Colorau",un:"KG",p:10.81,teto:800,usado:0},
+  {c:44,d:"Cominho",un:"KG",p:12,teto:800,usado:0},
+  {c:45,d:"Caldo de carne em pó",un:"KG",p:15.67,teto:400,usado:0},
+  {c:46,d:"Caldo de frango em pó",un:"KG",p:12.84,teto:400,usado:0},
+  {c:47,d:"Caldo de legumes em pó",un:"KG",p:14.81,teto:400,usado:0},
+  {c:48,d:"Extrato de tomate",un:"KG",p:14.28,teto:1000,usado:0},
+  {c:49,d:"Açúcar",un:"KG",p:4.04,teto:2000,usado:300},
+  {c:50,d:"Leite de coco",un:"UN",p:8.28,teto:5000,usado:0},
+  {c:51,d:"Sal",un:"KG",p:1.59,teto:600,usado:0},
+  {c:52,d:"Óleo de soja",un:"UN",p:8.4,teto:1000,usado:0},
+  {c:53,d:"Vinagre",un:"UN",p:4.84,teto:1000,usado:0},
+  {c:54,d:"Farinha de trigo com fermento",un:"KG",p:5.77,teto:500,usado:0},
+  {c:55,d:"Leite em pó integral",un:"UN",p:18.41,teto:1500,usado:0},
+  {c:56,d:"Creme de leite",un:"CX",p:3.47,teto:1200,usado:0},
+  {c:57,d:"Margarina",un:"UN",p:9.79,teto:600,usado:0},
+  {c:58,d:"Leite condensado",un:"CX",p:6.08,teto:300,usado:0},
+  {c:59,d:"Polpa de fruta sabor diverso",un:"KG",p:9.07,teto:2200,usado:0},
+  {c:60,d:"Farinha de mandioca",un:"KG",p:5.38,teto:1000,usado:0},
+  {c:61,d:"Milho verde",un:"UN",p:2.95,teto:500,usado:0},
+  {c:62,d:"Ervilha",un:"SACH\u00ca",p:2.86,teto:500,usado:0},
+  {c:63,d:"Maionese",un:"UN",p:7.83,teto:500,usado:0},
+  {c:64,d:"Mostarda",un:"UN",p:4.5,teto:500,usado:0},
+  {c:65,d:"Katchup",un:"UN",p:4.99,teto:500,usado:0},
+  {c:66,d:"Queijo ralado",un:"UN",p:7.05,teto:600,usado:0},
+  {c:67,d:"Pão de forma/caixa",un:"UN",p:9.19,teto:400,usado:0},
+  {c:68,d:"Bebida láctea",un:"UN",p:6.51,teto:2000,usado:0},
+  {c:69,d:"Batata palha",un:"PCT",p:7.62,teto:400,usado:0},
+  {c:70,d:"Banana prata",un:"PALMA",p:6.78,teto:4000,usado:0},
+  {c:71,d:"Mamão",un:"KG",p:6.97,teto:8000,usado:0},
+  {c:72,d:"Abacaxi",un:"UN",p:7.79,teto:8000,usado:0},
+  {c:73,d:"Melão",un:"KG",p:6.98,teto:8000,usado:0},
+  {c:74,d:"Melancia",un:"KG",p:3.6,teto:10000,usado:0},
+  {c:75,d:"Maçã",un:"KG",p:8.72,teto:40000,usado:6000},
+  {c:76,d:"Laranja",un:"UN",p:1.24,teto:40000,usado:0},
+  {c:77,d:"Goiaba",un:"UN",p:6.54,teto:40000,usado:0},
+  {c:78,d:"Laranja Cravo",un:"UN",p:1.5,teto:40000,usado:0}]}
+];
+function ata(id){return atas.filter(function(a){return a.id===id;})[0];}
+var pedidos=[
+ {id:'P-2026-0043',sec:'Assistência Social',por:'Rita Gomes',ata:'a5',itens:[{c:29,q:300},{c:36,q:400}],just:'Lanches dos grupos de convivência do CRAS.',st:'aguardando',em:'2026-11-16',ord:null},
+ {id:'P-2026-0044',sec:'Assistência Social',por:'Rita Gomes',ata:'a1',itens:[{c:1,q:300},{c:3,q:20}],just:'Reposição de papelaria do CRAS e do CREAS.',st:'aguardando',em:'2026-11-15',ord:null},
+ {id:'P-2026-0042',sec:'Saúde',por:'Dra. Paula Reis',ata:'a4',itens:[{c:1,q:120},{c:3,q:60}],just:'Reposição do estoque das UBS.',st:'aprovado',em:'2026-11-10',ord:null},
+ {id:'P-2026-0041',sec:'Educação',por:'Fernanda Lopes',ata:'a2',itens:[{c:1,q:150},{c:2,q:400}],just:'Merenda das escolas, ciclo de dezembro.',st:'ordem',em:'2026-11-06',ord:'OF-2026-0118',assEm:'2026-11-07'},
+ {id:'P-2026-0039',sec:'Saúde',por:'Dra. Paula Reis',ata:'a4',itens:[{c:2,q:80}],just:'Atendimento da campanha de vacinação.',st:'entregue',em:'2026-10-28',ord:'OF-2026-0109',assEm:'2026-10-29'},
+ {id:'P-2026-0037',sec:'Educação',por:'Fernanda Lopes',ata:'a1',itens:[{c:1,q:900}],just:'Material para o início do ano letivo.',st:'recusado',em:'2026-10-20',ord:null,motivo:'Quantidade acima da necessidade informada. Refazer o pedido com a quantidade revista.',quem:'Gestor de Contratos',quando:'2026-10-21'}
+];
+var CARGOS={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria (faz pedidos)',con:'Somente consulta (fiscalização)'};
+var SETORES=SECRETARIAS.concat(['Contratos','Compras e Licitações']);
+var usuarios=[
+ {id:'u1',nome:'Helena Prado (você)',email:'gestor@exemplo.gov.br',cargo:'ges',sec:'',st:'ativo'},
+ {id:'u7',nome:'Sérgio Barros (suplente)',email:'sergio.barros@exemplo.gov.br',cargo:'ges',sec:'',st:'ativo'},
+ {id:'u8',nome:'Fernanda Lopes',email:'fernanda.lopes@exemplo.gov.br',cart:'EDU-20418',cargo:'sec',sec:'Educação',st:'inativo'},
+ {id:'u9',nome:'Rita Gomes',email:'rita.gomes@exemplo.gov.br',cart:'CRESS-17342',cargo:'sec',sec:'Assistência Social',st:'ativo'},
+ {id:'u2',nome:'Marcos Lima',email:'marcos.lima@exemplo.gov.br',cargo:'fin',sec:'',st:'ativo'},
+ {id:'u3',nome:'Ana Souza',email:'ana.souza@exemplo.gov.br',cargo:'cmp',sec:'',st:'ativo'},
+ {id:'u4',nome:'Dra. Paula Reis',email:'paula.reis@exemplo.gov.br',cart:'CRF-48213',cargo:'sec',sec:'Saúde',st:'ativo'},
+ {id:'u5',nome:'Carlos Mendes',email:'carlos.mendes@exemplo.gov.br',cart:'EDU-20977',cargo:'sec',sec:'Educação',st:'pendente',pedido:'Educação',em:'2026-11-16'},
+ {id:'u6',nome:'Juliana Alves',email:'juliana.alves@exemplo.gov.br',cargo:'cmp',sec:'',st:'pendente',pedido:'Compras e Licitações',em:'2026-11-17'}
+];
+var REGISTRO=[{em:'2026-11-12',por:'Helena Prado',txt:'Marcos Lima: cargo definido como Gestor de Contratos.'},{em:'2026-11-13',por:'Helena Prado',txt:'Fernanda Lopes: acesso desativado (saiu da Secretaria de Educação).'}];
+function logAlt(t){REGISTRO.unshift({em:hojeLocal(),por:'Helena Prado',txt:t});}
+var S={tema:'auto',ent:'todas',tela:null,cadOk:false,cadErro:'',convite:'ABCD-2026',convDias:7,convExp:'',convAtivo:true,cor:'azul',papel:'ges',sec:'Saúde',view:'painel',filtro:'todos',busca:'',ataAberta:null,modal:null,rascunho:null,msg:''};
+var ST={aguardando:'Aguardando gestor de contratos',aprovado:'Aprovado',ordem:'OF assinada · com o fornecedor',entregue:'Entregue',recusado:'Recusado',cancelado:'Cancelado'};
+var PASSOS=['Pedido','Aprovado','OF assinada','Entregue'];
+var FEITOS={aguardando:0,aprovado:1,ordem:2,entregue:4};
+var app=document.getElementById('app');
+function somaDias(n){var x=d(hojeLocal());x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+S.convExp=somaDias(S.convDias);
+function convDiasRest(){return dias(S.convExp);}
+function convValido(){return S.convAtivo&&convDiasRest()>=0;}
+function novoCodigo(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<4;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s+'-'+HOJE.getFullYear();}
+function gesAtivos(excluir){return usuarios.filter(function(u){return u.cargo==='ges'&&u.st==='ativo'&&u.id!==excluir;}).length;}
+
+function cartDe(p){if(p.cart)return p.cart;var u=usuarios.filter(function(x){return x.nome===p.por;})[0];return u&&u.cart?u.cart:'';}
+function solicSec(){var s=escopoSec()||S.sec;return usuarios.filter(function(u){return u.cargo==='sec'&&u.sec===s&&u.st==='ativo';})[0];}
+function semAc(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function filtraItens(a){var q=semAc(S.busca).trim();return q?a.itens.filter(function(i){return semAc(i.d).indexOf(q)>=0;}):a.itens;}
+function campoBusca(a,vis){if(a.itens.length<=12)return '';return '<div class="campo" style="margin:10px 0"><label for="buscaI">Buscar item</label><input id="buscaI" type="search" data-ch="busca" value="'+esc(S.busca)+'" placeholder="Digite parte do nome (ex.: frango, arroz)" autocomplete="off"><div class="small muted" style="margin-top:4px">Mostrando '+vis+' de '+a.itens.length+' itens</div></div>';}
+function itemDaAta(a,c){return a.itens.filter(function(i){return i.c===c;})[0];}
+function saldoItem(i){return i.teto-i.usado;}
+function totalAta(a){return a.itens.reduce(function(s,i){return s+i.teto*i.p;},0);}
+function saldoAta(a){return a.itens.reduce(function(s,i){return s+saldoItem(i)*i.p;},0);}
+function totalPedido(p){var a=ata(p.ata);return p.itens.reduce(function(s,x){return s+x.q*itemDaAta(a,x.c).p;},0);}
+function escopoSec(){return S.papel==='sec'?S.sec:(S.papel==='ges'&&S.ent!=='todas'?S.ent:null);}
+function podeAprovar(){return S.papel==='fin'||S.papel==='ges';}
+function podeEmitir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
+function podeConferir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
+function podeCancelar(p){
+  if(S.papel==='con')return false;
+  if(S.papel==='sec')return p.sec===S.sec&&(p.st==='aguardando'||p.st==='aprovado');
+  return p.st==='aguardando'||p.st==='aprovado'||p.st==='ordem';
+}
+function visiveis(){var e=escopoSec();return e?pedidos.filter(function(p){return p.sec===e;}):pedidos;}
+function nAguard(){return visiveis().filter(function(p){return p.st==='aguardando';}).length;}
+function excede(p){var a=ata(p.ata);return p.itens.filter(function(x){return x.q>saldoItem(itemDaAta(a,x.c));});}
+var PAPEL={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria',con:'Somente consulta'};
+var CORES={azul:'Azul-marinho',verde:'Verde institucional',vinho:'Vinho',grafite:'Grafite e laranja'};
+
+function logo(){return '<div class="logo"><div class="m"><span class="fc-mark">AP</span></div><div><b>Atas e Pedidos</b><small>Município de Exemplo</small></div></div>';}
+function seletores(suf){
+  function sel(id,ch,rot,ops){return '<label for="'+id+suf+'">'+rot+'</label><select id="'+id+suf+'" data-ch="'+ch+'">'+ops+'</select>';}
+  var ops=function(obj,at){return Object.keys(obj).map(function(k){return '<option value="'+k+'"'+(at===k?' selected':'')+'>'+obj[k]+'</option>';}).join('');};
+  return sel('papel','papel','Ver como',ops(PAPEL,S.papel))+
+   (S.papel==='sec'?sel('sec','sec','Secretaria',SECRETARIAS.map(function(x){return '<option'+(x===S.sec?' selected':'')+'>'+esc(x)+'</option>';}).join('')):'')+
+   (S.papel==='ges'?sel('ent','ent','Entrar na secretaria','<option value="todas"'+(S.ent==='todas'?' selected':'')+'>Todas (visão geral)</option>'+SECRETARIAS.map(function(x){return '<option'+(x===S.ent?' selected':'')+'>'+esc(x)+'</option>';}).join('')):'');
+}
+function abas(){var a=[['painel','Painel'],['atas','Atas'],['pedidos','Pedidos']];if(escopoSec()&&S.papel!=='con')a.push(['novo','Novo pedido']);if(S.papel==='ges')a.push(['equipe','Equipe e acessos']);a.push(['guia','Como funciona']);return a;}
+function menu(){
+  var n=nAguard();
+  var lateral=abas().map(function(a){return '<button data-act="ir" data-v="'+a[0]+'"'+(S.view===a[0]?' aria-current="true"':'')+'>'+ic(a[0])+'<span>'+a[1]+'</span>'+(a[0]==='pedidos'&&n?'<span class="cont">'+n+'</span>':'')+'</button>';}).join('');
+  return '<aside class="side">'+logo()+'<nav aria-label="Seções">'+lateral+'</nav><div class="rod">'+seletores('L')+'<button class="sair" data-act="sair">'+ic('sair')+'Sair</button></div></aside>'+
+   '<nav class="bnav" aria-label="Seções">'+lateral+'</nav>';
+}
+function topo(){return '<div class="mtop">'+logo()+'<div class="perfil">'+seletores('M').replace(/<label[^>]*>[^<]*<\/label>/g,'')+'<button class="btn sec peq claro" data-act="sair">Sair</button></div></div>';}
+function cabPag(t,s,chip){return '<div class="pag-top"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div>'+(chip?'<span class="chipinfo"><i></i>'+chip+'</span>':'')+'</div>';}
+
+function donut(usado,total){
+  var pc=usado/total,r=52,c=2*Math.PI*r;
+  return '<svg viewBox="0 0 140 140" role="img" aria-label="'+Math.round(pc*100)+'% consumido"><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="var(--brand)" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(c*pc)+' '+c+'" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)" font-family="IBM Plex Sans,sans-serif">'+Math.round(pc*100)+'%</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">consumido</text></svg>';
+}
+function painel(){
+  var tot=atas.reduce(function(s,a){return s+totalAta(a);},0),sal=atas.reduce(function(s,a){return s+saldoAta(a);},0);
+  var venc=atas.filter(function(a){return dias(a.fim)<=90;}).length;
+  var consumo=SECRETARIAS.map(function(s){var v=0;pedidos.forEach(function(p){if(p.sec===s&&(p.st==='aprovado'||p.st==='ordem'||p.st==='entregue'))v+=totalPedido(p);});return {s:s,v:v};});
+  var max=Math.max.apply(null,consumo.map(function(c){return c.v;}).concat([1]));
+  return cabPag('Painel',escopoSec()?'Visão da Secretaria de '+esc(escopoSec())+(S.papel==='ges'?' (você está visitando como Gestor Geral).':'.'):'Tudo o que importa sobre as atas e os pedidos, em um só lugar.',PAPEL[S.papel])+
+  '<div class="kpis"><div class="kpi"><div class="ic">'+ic('contrato')+'</div><div><span>Atas vigentes</span><b>'+atas.length+'</b></div></div>'+
+  '<div class="kpi ok"><div class="ic">'+ic('saldo')+'</div><div><span>Saldo disponível</span><b>'+brl(sal)+'</b></div></div>'+
+  '<div class="kpi'+(nAguard()?' alerta':'')+'"><div class="ic">'+ic('espera')+'</div><div><span>Pedidos aguardando</span><b>'+nAguard()+'</b></div></div>'+
+  '<div class="kpi'+(venc?' alerta':'')+'"><div class="ic">'+ic('relogio')+'</div><div><span>Atas vencendo em 90 dias</span><b>'+venc+'</b></div></div></div>'+
+  '<div class="grade" style="margin-top:14px"><div class="card"><div style="font-weight:800;margin-bottom:12px">Consumo das atas</div><div class="donut">'+donut(tot-sal,tot)+'<div class="leg"><span><i style="background:var(--brand)"></i>Consumido <b>'+brl(tot-sal)+'</b></span><span><i style="background:var(--line)"></i>Saldo <b>'+brl(sal)+'</b></span><span class="muted small">Valor total das atas: '+brl(tot)+'</span></div></div></div>'+
+  (!escopoSec()?'<div class="card"><div style="font-weight:800;margin-bottom:12px">Consumo por secretaria</div>'+consumo.map(function(c){return '<div style="margin-bottom:12px"><div class="linha"><span>'+esc(c.s)+'</span><b class="num">'+brl(c.v)+'</b></div><div class="barra" style="margin:6px 0 0"><i style="width:'+Math.round(c.v/max*100)+'%"></i></div></div>';}).join('')+'<div class="small muted">Pedidos aprovados, com ordem emitida ou entregues.</div></div>':'<div class="card"><div style="font-weight:800;margin-bottom:6px">Seus pedidos</div><div class="valor">'+visiveis().length+'</div><div class="small muted">'+nAguard()+' aguardando aprovação</div></div>')+'</div>'+
+  '<h2>Saldo de cada ata</h2>'+atas.map(cartaoAta).join('');
+}
+function cartaoAta(a){
+  var usado=totalAta(a)-saldoAta(a),pc=Math.round(usado/totalAta(a)*100),dv=dias(a.fim);
+  return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span> '+(dv<=90?'<span class="pill p-aguardando">Vence em '+dv+' dias</span>':'')+'<div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo de '+brl(totalAta(a))+'</div></div></div><div class="barra" role="img" aria-label="'+pc+'% consumido"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div><div class="small muted">'+pc+'% consumido · vigência até '+fmtD(a.fim)+'</div></div>';
+}
+
+function viewAtas(){
+  return cabPag('Atas','Todas as atas e contratos, com o saldo de cada item sempre atualizado.',atas.length+' vigentes')+atas.map(function(a){
+    var aberta=S.ataAberta===a.id,usado=totalAta(a)-saldoAta(a),pc=Math.round(usado/totalAta(a)*100);
+    return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span><div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div><div class="small muted" style="margin-top:4px">Vigência até '+fmtD(a.fim)+' · valor total '+brl(totalAta(a))+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo · '+pc+'% usado</div></div></div>'+
+    '<div class="barra"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div>'+
+    '<button class="btn sec peq" data-act="ata" data-id="'+a.id+'" aria-expanded="'+aberta+'">'+(aberta?'Esconder itens':'Ver '+a.itens.length+' itens')+'</button>'+
+    (aberta?campoBusca(a,filtraItens(a).length)+'<div class="rolagem" style="margin-top:12px;max-height:60vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Preço</th><th class="d">Saldo</th><th class="d">Teto</th><th class="d">Usado</th></tr></thead><tbody>'+filtraItens(a).map(function(i){return '<tr><td>'+esc(i.d)+'<div class="small muted">'+esc(i.un)+'</div></td><td class="d">'+brl(i.p)+'</td><td class="d"><b>'+saldoItem(i).toLocaleString('pt-BR')+'</b></td><td class="d">'+i.teto.toLocaleString('pt-BR')+'</td><td class="d">'+i.usado.toLocaleString('pt-BR')+'</td></tr>';}).join('')+'</tbody></table></div>':'')+'</div>';}).join('');
+}
+
+function inativoTag(n){var u=usuarios.filter(function(x){return x.nome===n;})[0];return u&&u.st==='inativo'?' <span class="pill p-cancelado" style="padding:1px 8px">acesso desativado</span>':'';}
+function passos(p){
+  if(p.st==='recusado')return '<ol class="passos rec"><li class="feito">Pedido</li><li class="feito">Recusado</li></ol>';
+  if(p.st==='cancelado')return '<ol class="passos can"><li class="feito">Pedido</li><li class="feito">Cancelado</li></ol>';
+  var k=FEITOS[p.st]||0;
+  return '<ol class="passos">'+PASSOS.map(function(x,i){return '<li class="'+(i<k?'feito':i===k?'atual':'')+'">'+x+'</li>';}).join('')+'</ol>';
+}
+function cardPedido(p){
+  var a=ata(p.ata),ex=p.st==='aguardando'?excede(p):[],acoes='';
+  if(p.st==='aguardando'&&podeAprovar())acoes='<button class="btn peq" data-act="aprovar" data-id="'+p.id+'"'+(ex.length?' disabled':'')+'>Aprovar pedido</button><button class="btn neg peq" data-act="recusar" data-id="'+p.id+'">Recusar</button>';
+  if(p.st==='aprovado'&&podeEmitir(p))acoes='<button class="btn peq" data-act="emitir" data-id="'+p.id+'">Emitir e assinar a OF</button>';
+  if(p.st==='ordem'&&podeConferir(p))acoes='<button class="btn peq" data-act="conferir" data-id="'+p.id+'">Conferir entrega</button>';
+  if(podeCancelar(p))acoes+='<button class="btn cinza peq" data-act="cancelar" data-id="'+p.id+'">Cancelar pedido</button>';
+  if(p.ord)acoes+='<button class="btn sec peq" data-act="ordem" data-id="'+p.id+'">Ver ordem '+esc(p.ord)+'</button>';
+  return '<div class="card"><div class="linha"><div><span class="num">'+p.id+'</span> <span class="pill p-'+p.st+'">'+ST[p.st]+'</span><div style="margin-top:6px;font-weight:800">Secretaria de '+esc(p.sec)+'</div><div class="small muted">Solicitado por '+esc(p.por||'—')+inativoTag(p.por)+' · Ata '+esc(a.num)+'</div>'+'</div><div style="text-align:right"><div class="valor">'+brl(totalPedido(p))+'</div><div class="small muted">'+fmtD(p.em)+'</div></div></div>'+
+   passos(p)+
+   '<div class="rolagem"><table class="itens"><thead><tr><th>Item</th><th class="d">Qtd</th><th class="d">Saldo da ata</th><th class="d">Valor</th></tr></thead><tbody>'+p.itens.map(function(x){var i=itemDaAta(a,x.c),f=x.q>saldoItem(i)&&p.st==='aguardando';return '<tr><td>'+esc(i.d)+'</td><td class="d">'+x.q.toLocaleString('pt-BR')+'</td><td class="d"'+(f?' style="color:var(--bad);font-weight:800"':'')+'>'+saldoItem(i).toLocaleString('pt-BR')+'</td><td class="d">'+brl(x.q*i.p)+'</td></tr>';}).join('')+'</tbody></table></div>'+
+   (p.just?'<div class="small muted" style="margin-top:10px">Justificativa: '+esc(p.just)+'</div>':'')+
+   (ex.length?'<div class="nota warn">'+ic('aviso')+'<span>Quantidade acima do saldo da ata em '+ex.length+' item(ns). Peça à secretaria para revisar o pedido.</span></div>':'')+
+   (p.st==='recusado'?'<div class="nota bad">'+ic('aviso')+'<span><b>Recusado'+(p.quem?' por '+esc(p.quem):'')+(p.quando?' em '+fmtD(p.quando):'')+'.</b> Motivo: '+esc(p.motivo||'não informado')+'</span></div>':'')+
+   (p.st==='cancelado'?'<div class="nota cinza">'+ic('aviso')+'<span><b>Cancelado por '+esc(p.quem||'—')+(p.quando?' em '+fmtD(p.quando):'')+'.</b> Motivo: '+esc(p.motivo||'não informado')+(p.devolvido?' O saldo reservado ('+p.devolvido+' un.) voltou para a ata.':'')+'</span></div>':'')+
+   (p.st==='aprovado'?'<div class="nota cinza">'+ic('relogio')+'<span>Processo concluído. Última etapa: a Secretaria de '+esc(p.sec)+' emite e assina a OF, que então segue para o fornecedor.'+(S.papel==='cmp'?' O Setor de Compras só acompanha.':'')+'</span></div>':'')+
+   (p.st==='entregue'?'<div class="nota ok">'+ic('certo')+'<span>'+(p.dev?'Entrega conferida. '+p.dev+' un. que não chegaram voltaram ao saldo da ata.':'Entrega conferida: tudo chegou.')+'</span></div>':'')+
+   (acoes?'<div class="acoes">'+acoes+'</div>':'')+'</div>';
+}
+function viewPedidos(){
+  var fs=[['todos','Todos'],['aguardando','Aguardando'],['aprovado','Aprovados'],['ordem','OF emitida'],['entregue','Entregues'],['recusado','Recusados'],['cancelado','Cancelados']];
+  var lista=visiveis().filter(function(p){return S.filtro==='todos'||p.st===S.filtro;}).sort(function(a,b){return a.id<b.id?1:-1;});
+  return cabPag('Pedidos',escopoSec()?'Os pedidos da Secretaria de '+esc(escopoSec())+'.':'Todos os pedidos, em qualquer etapa.',visiveis().length+' no total')+
+   '<div class="filtros">'+fs.map(function(f){return '<button class="chip" data-act="filtro" data-v="'+f[0]+'" aria-pressed="'+(S.filtro===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
+   (lista.length?lista.map(cardPedido).join(''):'<div class="card vazio">Nenhum pedido nesta etapa.</div>');
+}
+
+function viewNovo(){
+  var r=S.rascunho||(S.rascunho={ata:atas[0].id,itens:{},just:''}),a=ata(r.ata),tot=0;
+  a.itens.forEach(function(i){var q0=parseInt(r.itens[i.c]||0,10)||0;tot+=q0*i.p;});
+  var visN=filtraItens(a);
+  var linhas=visN.map(function(i){var q=parseInt(r.itens[i.c]||0,10)||0;var ruim=q>saldoItem(i);return '<tr><td>'+esc(i.d)+'<div class="small muted">'+esc(i.un)+' · '+brl(i.p)+'</div></td><td class="d">'+saldoItem(i).toLocaleString('pt-BR')+'</td><td class="d"><input class="qtd" type="number" min="0" inputmode="numeric" id="q'+i.c+'" data-ch="qtd" data-c="'+i.c+'" value="'+(q||'')+'" placeholder="0" aria-label="Quantidade de '+esc(i.d)+'"'+(ruim?' style="border-color:var(--bad)"':'')+'></td></tr>';}).join('');
+  var qtdItens=Object.keys(r.itens).filter(function(k){return parseInt(r.itens[k],10)>0;}).length;
+  var temErro=a.itens.some(function(i){return (parseInt(r.itens[i.c]||0,10)||0)>saldoItem(i);});
+  return cabPag('Novo pedido','Escolha a ata, digite as quantidades e envie ao Gestor de Contratos.','Secretaria de '+esc(escopoSec()||S.sec))+
+   '<div class="card form-g"><div class="campo"><label for="ataN">Ata</label><select id="ataN" data-ch="ataN">'+atas.map(function(x){return '<option value="'+x.id+'"'+(x.id===r.ata?' selected':'')+'>Ata '+esc(x.num)+' · '+esc(x.obj)+'</option>';}).join('')+'</select></div>'+
+   campoBusca(a,visN.length)+'<div class="rolagem" style="max-height:60vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Saldo</th><th class="d">Quantidade</th></tr></thead><tbody>'+linhas+(visN.length?'':'<tr><td colspan="3" class="muted">Nenhum item com esse nome.</td></tr>')+'</tbody></table></div>'+(qtdItens?'<div class="small muted" style="margin-top:6px">'+qtdItens+' item(ns) com quantidade neste pedido.</div>':'')+
+   '<div class="campo"><label for="just">Justificativa (opcional)</label><textarea id="just" rows="3" data-ch="just" placeholder="Para que será usado?">'+esc(r.just)+'</textarea></div>'+
+   (temErro?'<div class="nota warn">'+ic('aviso')+'<span>Há quantidade acima do saldo da ata. Reduza para poder enviar.</span></div>':'')+
+   '<div class="linha" style="align-items:center"><div><div class="small muted">Total do pedido</div><div class="valor">'+brl(tot)+'</div></div><button class="btn" data-act="enviar"'+((!qtdItens||temErro)?' disabled':'')+'>Enviar para aprovação</button></div></div>';
+}
+
+function viewGuia(){
+  function papel(nome,tag,ve,faz,nao){
+    return '<div class="card"><div class="linha" style="align-items:center"><div style="font-weight:800;font-size:17px">'+nome+'</div><span class="tag">'+tag+'</span></div>'+
+     '<div class="small muted" style="margin:12px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">O que vê</div><div>'+ve+'</div>'+
+     '<div class="small muted" style="margin:12px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">O que faz</div><ul style="margin:0;padding-left:18px">'+faz.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+
+     '<div class="nota warn" style="margin-top:12px"><span><b>Não pode:</b> '+nao+'</span></div></div>';
+  }
+  function aba(n,t){return '<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div class="kpi" style="box-shadow:none;border:none;padding:0"><div class="ic">'+ic(n)+'</div></div><div><div style="font-weight:800">'+t[0]+'</div><div class="muted" style="font-size:14px">'+t[1]+'</div></div></div>';}
+  return cabPag('Como funciona','O caminho de um pedido e o papel de cada pessoa, em linguagem simples.','Guia rápido')+
+   '<h2 style="margin-top:0">O caminho de um pedido</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Secretaria<br>faz o pedido</li><li class="feito">Gestor de Contratos<br>aprova</li><li class="feito">Secretaria<br>emite e assina a OF</li><li class="feito">Secretaria<br>confere a entrega</li></ol>'+
+   '<div class="small muted" style="margin-top:6px">A OF só é emitida no fim do processo, depois da aprovação: sai em nome da secretaria que pediu, com uma única assinatura (o profissional solicitante, com o nº da carteira), e então é enviada ao fornecedor. O Setor de Compras só acompanha. Cada etapa fica registrada, com data e responsável. O saldo da ata é reservado na aprovação e corrigido na conferência da entrega.</div></div>'+
+   '<h2>Como entrar no sistema</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Gestor Geral<br>envia o link</li><li class="feito">Funcionário<br>cria a conta</li><li class="feito">Gestor<br>aceita e define o cargo</li><li class="feito">Acesso<br>liberado</li></ol><div class="small muted" style="margin-top:6px">Só funcionários da prefeitura entram. O link vale por alguns dias, que o gestor escolhe (3, 7, 15 ou 30), e pode ser cancelado a qualquer momento. Ninguém usa o sistema sem a aprovação do Gestor Geral, que pode mudar o cargo ou desativar um acesso quando quiser.</div></div>'+
+   '<h2>Cada pessoa no sistema</h2><div class="grade">'+
+   papel('Gestor Geral','Controla tudo','Tudo: todas as secretarias, atas, pedidos, saldos e a equipe.',['<b>Fiscaliza</b> o sistema inteiro e pode <b>entrar em qualquer secretaria</b> para ver como ela vê.','Aprova, recusa, cancela e emite ordens, como o Gestor de Contratos e as Secretarias.','<b>Convida</b> a equipe por link, <b>aceita os cadastros</b> e ajusta o cargo de cada um.'],'perder o controle: nenhum acesso é liberado sem a aprovação dele. Pode haver mais de um Gestor Geral (por exemplo, um suplente), e sempre fica pelo menos um ativo.')+
+   papel('Secretaria','Saúde, Educação ou Assistência Social','Só os pedidos da sua própria secretaria e o saldo das atas.',['Cria um <b>novo pedido</b>: escolhe a ata, digita as quantidades e justifica.','Acompanha em que etapa o pedido está.','No fim do processo, <b>emite e assina a ordem de fornecimento (OF)</b> do pedido aprovado. A assinatura é única: o profissional que pediu, com o número da carteira. A OF segue então para o fornecedor.','<b>Confere a entrega</b>: digita o que chegou. O que faltou volta ao saldo da ata.'],'aprovar o próprio pedido, ver os pedidos das outras secretarias nem pertencer a mais de uma secretaria. Só cancela os pedidos dela que ainda não têm ordem emitida.')+
+   papel('Gestor de Contratos','Autoriza o gasto','Tudo: todas as secretarias, todas as atas, saldos e o consumo de cada secretaria.',['<b>Aprova ou recusa</b> os pedidos recebidos.','Ao aprovar, o saldo da ata já fica reservado.','Acompanha atas perto do vencimento e o consumo por secretaria.'],'aprovar um pedido que passa do saldo da ata: o botão fica bloqueado e a secretaria é avisada.')+
+   papel('Setor de Compras','Executa a compra','Tudo, como o Gestor de Contratos, com foco nos pedidos já aprovados.',['Acompanha os pedidos aprovados e as ordens emitidas pelas secretarias.','Consulta as atas, os fornecedores, preços e saldos.','Acompanha a entrega até a conferência.'],'emitir a ordem de fornecimento: quem emite é a secretaria que pediu.')+
+   papel('Somente consulta','Fiscalização','Tudo, em modo leitura: atas, saldos, pedidos e histórico.',['Acompanha e confere o que acontece, sem alterar nada.'],'aprovar, emitir, cancelar ou criar pedidos.')+'</div>'+
+   '<h2>Cada aba</h2><div class="grade">'+
+   aba('painel',['Painel','Resumo geral: saldo disponível, pedidos aguardando, atas vencendo, consumo das atas e de cada secretaria.'])+
+   aba('atas',['Atas','Lista de atas e contratos, com fornecedor, vigência, valor e o saldo de cada item. Mostra o que já foi usado.'])+
+   aba('pedidos',['Pedidos','Todos os pedidos com a etapa atual, os itens, o valor e os botões de cada pessoa (aprovar, emitir ordem, conferir). Dá para filtrar por etapa.'])+
+   aba('equipe',['Equipe e acessos','Só para o Gestor Geral. Link de convite, cadastros aguardando aprovação e a lista da equipe, com cargo de cada um.'])+aba('novo',['Novo pedido','Só para a Secretaria. Escolhe a ata, digita as quantidades e envia. O sistema avisa se passar do saldo.'])+'</div>'+
+   '<h2>O que o sistema protege</h2><div class="card"><ul style="margin:0;padding-left:18px"><li>Nenhum pedido passa do saldo da ata.</li><li>O saldo é reservado na aprovação, então duas secretarias não gastam o mesmo saldo.</li><li>O que não chegou na entrega volta ao saldo, sem conta manual.</li><li>Cada secretaria só vê o que é dela; Gestor de Contratos e Compras veem tudo.</li><li>Todo o histórico fica registrado: quem fez, quando e em qual etapa.</li><li><b>Cancelar ou recusar um pedido exige justificativa</b>, que fica gravada com o nome de quem decidiu e a data.</li></ul></div>';
+}
+
+function optCargos(sel){return Object.keys(CARGOS).map(function(k){return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+CARGOS[k]+'</option>';}).join('');}
+function optSetores(sel){return SETORES.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function inicial(n){return esc(String(n).replace(/^(Dra?\.|Sr\.|Sra\.)\s*/i,'').charAt(0).toUpperCase());}
+function viewEquipe(){
+  var pend=usuarios.filter(function(u){return u.st==='pendente';}),eq=usuarios.filter(function(u){return u.st!=='pendente';});
+  var link='https://atas.exemplo.gov.br/convite/'+S.convite;
+  return cabPag('Equipe e acessos','Convide os funcionários, aprove os cadastros e defina o cargo de cada um.',eq.filter(function(u){return u.st==='ativo';}).length+' com acesso')+
+  '<div class="card"><div class="linha" style="align-items:center"><div style="font-weight:800">Convite para a equipe</div>'+(convValido()?'<span class="pill p-entregue">Válido por mais '+convDiasRest()+' dia(s) · até '+fmtD(S.convExp)+'</span>':'<span class="pill p-recusado">Expirado ou cancelado</span>')+'</div><p class="sub" style="margin:8px 0 12px">Envie este link aos funcionários da prefeitura. Quem se cadastrar por ele só entra no sistema depois da sua aprovação.</p><div class="linkbox"><code>'+link+'</code><button class="btn peq" data-act="copiar">Copiar link</button></div>'+
+  '<div class="form-g" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:14px;align-items:end"><div class="campo"><label for="cdias">Validade do novo link</label><select id="cdias" data-ch="convDias">'+[3,7,15,30].map(function(n){return '<option value="'+n+'"'+(S.convDias===n?' selected':'')+'>'+n+' dias</option>';}).join('')+'</select></div><button class="btn sec" data-act="novoConv">Gerar novo link</button><button class="btn cinza" data-act="revConv"'+(convValido()?'':' disabled')+'>Cancelar o link atual</button></div></div>'+
+  '<h2>Aguardando aprovação ('+pend.length+')</h2>'+
+  (pend.length?pend.map(function(u){return '<div class="card"><div class="pessoa"><div style="display:flex;gap:12px;min-width:0"><div class="av">'+inicial(u.nome)+'</div><div style="min-width:0"><b>'+esc(u.nome)+'</b><div class="small muted">'+esc(u.email)+'</div><div class="small muted">Pediu acesso por <b>'+esc(u.pedido)+'</b> em '+fmtD(u.em)+'</div></div></div><span class="pill p-aguardando">Pendente</span></div>'+
+    '<div class="form-g" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px"><div class="campo"><label for="cg'+u.id+'">Cargo</label><select id="cg'+u.id+'" data-ch="cargopend" data-id="'+u.id+'">'+optCargos(u.cargo)+'</select></div>'+(u.cargo==='sec'?'<div class="campo"><label for="cs'+u.id+'">Secretaria (cada pessoa tem uma só)</label><select id="cs'+u.id+'">'+SECRETARIAS.map(function(x){return '<option'+(x===(u.sec||u.pedido)?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></div>':'')+'</div>'+
+    '<div class="acoes"><button class="btn peq" data-act="aceitar" data-id="'+u.id+'">Aceitar e liberar acesso</button><button class="btn neg peq" data-act="negar" data-id="'+u.id+'">Recusar cadastro</button></div></div>';}).join(''):'<div class="card vazio">Nenhum cadastro esperando aprovação.</div>')+
+  '<h2>Equipe</h2><div class="small muted" style="margin:-6px 0 12px">Você pode ter mais de um Gestor Geral, como um suplente. Sempre fica pelo menos um ativo. Cada pessoa pertence a uma única secretaria.</div>'+eq.map(function(u){var eu=u.id==='u1';return '<div class="card"><div class="pessoa"><div style="display:flex;gap:12px;min-width:0"><div class="av">'+inicial(u.nome)+'</div><div style="min-width:0"><b>'+esc(u.nome)+'</b><div class="small muted">'+esc(u.email)+'</div>'+(u.cargo==='sec'?'<div class="small muted">Secretaria de '+esc(u.sec)+'</div>':'')+'</div></div>'+
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill '+(u.st==='ativo'?'p-entregue':'p-cancelado')+'">'+(u.st==='ativo'?'Ativo':'Desativado')+'</span>'+
+    (eu?'<span class="small muted">'+CARGOS[u.cargo]+'</span>':'<select data-ch="cargou" data-id="'+u.id+'" aria-label="Cargo de '+esc(u.nome)+'">'+optCargos(u.cargo)+'</select>'+(u.cargo==='sec'?'<select data-ch="secu" data-id="'+u.id+'" aria-label="Secretaria de '+esc(u.nome)+'">'+SECRETARIAS.map(function(x){return '<option'+(x===u.sec?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>':'')+'<button class="btn sec peq" data-act="'+(u.st==='ativo'?'desat':'reat')+'" data-id="'+u.id+'">'+(u.st==='ativo'?'Desativar':'Reativar')+'</button>')+'</div></div></div>';}).join('')+
+  '<h2>Registro de alterações</h2><div class="card">'+REGISTRO.slice(0,8).map(function(r){return '<div class="linha" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(r.txt)+'</span><span class="small muted">'+fmtD(r.em)+' · '+esc(r.por)+'</span></div>';}).join('')+'<div class="small muted" style="margin-top:10px">Tudo o que o gestor altera fica registrado. Se algo foi cadastrado errado, é só corrigir: o histórico continua.</div></div>';
+}
+function viewLogin(){
+  var cad=S.tela==='cadastro';
+  var lado='<section class="lado">'+logo()+'<h1>Atas, pedidos e saldos em um só lugar</h1><ul><li>'+ic('certo')+'<span>Cada secretaria pede só o que é dela, dentro do saldo da ata.</span></li><li>'+ic('certo')+'<span>O gestor acompanha tudo e aprova cada acesso.</span></li><li>'+ic('certo')+'<span>Tudo fica registrado: quem fez, quando e por quê.</span></li></ul></section>';
+  var form;
+  if(!cad){
+    form='<h2 style="margin-top:0">Entrar</h2><p class="sub" style="margin-bottom:16px">Use o e-mail e a senha do seu cadastro.</p><div class="form-g"><div class="campo"><label for="lemail">E-mail</label><input type="email" id="lemail" value="gestor@exemplo.gov.br"></div><div class="campo"><label for="lsenha">Senha</label><input type="password" id="lsenha" value="12345678"></div><button class="btn" data-act="entrar">Entrar</button><div class="small muted">Primeiro acesso? <button class="linklike" data-act="irCadastro">Criar conta com o convite</button></div></div>';
+  }else if(S.cadOk){
+    form='<div class="nota ok" style="margin:0 0 16px">'+ic('certo')+'<span><b>Pedido de acesso enviado.</b> O gestor vai analisar e definir o seu cargo. Você poderá entrar assim que for aprovado.</span></div><button class="btn sec" data-act="irLogin">Voltar para o login</button>';
+  }else{
+    form='<h2 style="margin-top:0">Criar conta</h2><p class="sub" style="margin-bottom:16px">Você recebeu um convite do gestor. Preencha os dados abaixo.</p>'+(convValido()?'':'<div class="nota bad" style="margin:0 0 16px">'+ic('aviso')+'<span>Este convite expirou ou foi cancelado. Peça um novo link ao gestor.</span></div>')+'<div class="form-g"><div class="campo"><label for="cnome">Nome completo</label><input type="text" id="cnome"></div><div class="campo"><label for="cemail">E-mail institucional</label><input type="email" id="cemail" placeholder="nome@exemplo.gov.br"></div><div class="campo"><label for="csetor">Secretaria ou setor</label><select id="csetor">'+optSetores('')+'</select></div><div class="campo"><label for="ccart">Nº da carteira profissional</label><input type="text" id="ccart" placeholder="Aparece na assinatura da ordem de fornecimento"></div><div class="campo"><label for="csenha">Crie uma senha</label><input type="password" id="csenha" placeholder="mínimo de 8 caracteres"></div><div class="campo"><label for="ccod">Código do convite</label><input type="text" id="ccod" value="'+esc(S.convite)+'" readonly></div>'+(S.cadErro?'<div class="nota bad" style="margin:0">'+ic('aviso')+'<span>'+esc(S.cadErro)+'</span></div>':'')+'<button class="btn" data-act="enviarCadastro">Enviar pedido de acesso</button><div class="small muted">Já tem conta? <button class="linklike" data-act="irLogin">Entrar</button></div></div>';
+  }
+  return '<div class="entrada">'+lado+'<section class="form"><div class="card">'+form+'</div></section></div>';
+}
+
+function modal(){
+  var m=S.modal;if(!m)return '';
+  var p=pedidos.filter(function(x){return x.id===m.id;})[0],a=ata(p.ata);
+  if(m.tipo==='ordem'||m.tipo==='assinar'){
+    var prev=m.tipo==='assinar';
+    return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="Ordem de fornecimento"><div class="caixa" data-stop="1"><div class="doc"><div class="brasao"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px">'+IC.marca+'</svg></div><h3>ORDEM DE FORNECIMENTO Nº '+(prev?'(gerado ao assinar)':esc(p.ord))+'</h3>'+(prev?'<div class="cab" style="color:#A35D07;font-weight:700;margin-bottom:4px">PRÉVIA · ainda não assinada</div>':'')+'<div class="cab">Prefeitura do Município de Exemplo · Secretaria de '+esc(p.sec)+'</div>'+
+    '<p style="font-size:13px;line-height:1.6;margin:0 0 12px"><b>Fornecedor:</b> '+esc(a.forn)+'<br><b>Ata de registro de preços:</b> '+esc(a.num)+'<br><b>Secretaria requisitante:</b> '+esc(p.sec)+'<br><b>Pedido:</b> '+p.id+'<br><b>Emitida em:</b> '+(prev?fmtD(hojeLocal()):(p.assEm?fmtD(p.assEm):'—'))+'</p>'+
+    '<div class="rolagem"><table><thead><tr><th>Descrição</th><th class="d">Qtd</th><th class="d">V. unit.</th><th class="d">Total</th></tr></thead><tbody>'+p.itens.map(function(x){var i=itemDaAta(a,x.c);return '<tr><td>'+esc(i.d)+'</td><td class="d">'+x.q+'</td><td class="d">'+brl(i.p)+'</td><td class="d">'+brl(x.q*i.p)+'</td></tr>';}).join('')+'</tbody></table></div><p style="text-align:right;font-size:14px"><b>Total: '+brl(totalPedido(p))+'</b></p><div class="ass"><div><b>'+esc(p.por||'—')+'</b><br>Carteira profissional nº '+esc(cartDe(p)||'não informado')+'<br>Solicitante · Secretaria de '+esc(p.sec)+(prev?'':'<br>Assinado eletronicamente'+(p.assEm?' em '+fmtD(p.assEm):''))+'</div></div></div>'+(prev?(cartDe(p)?'<div class="nota cinza">'+ic('guia')+'<span>Ao assinar, a OF é emitida em nome da Secretaria de '+esc(p.sec)+', com a assinatura única de '+esc(p.por)+' (carteira nº '+esc(cartDe(p))+'), e enviada ao fornecedor. O Setor de Compras acompanha.</span></div>':'<div class="nota bad">'+ic('aviso')+'<span>'+esc(p.por||'O solicitante')+' não tem o nº da carteira profissional no cadastro. Sem ele a OF não pode ser assinada.</span></div>')+'<div class="acoes" style="border:none"><button class="btn" data-act="assinar"'+(cartDe(p)?'':' disabled')+'>Assinar e enviar ao fornecedor</button><button class="btn sec" data-act="fechar">Voltar</button></div>':'<div class="acoes" style="border:none;padding-top:0"><button class="btn sec" data-act="fechar">Fechar</button></div>')+'</div></div>';
+  }
+  if(m.tipo==='cancelar'||m.tipo==='recusar'){
+    var cancel=m.tipo==='cancelar',ok=(m.motivo||'').trim().length>=10;
+    var reservado=(p.st==='aprovado'||p.st==='ordem');
+    return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="'+(cancel?'Cancelar pedido':'Recusar pedido')+'"><div class="caixa" data-stop="1"><h1 style="font-size:22px">'+(cancel?'Cancelar pedido':'Recusar pedido')+'</h1><p class="sub" style="margin-bottom:14px">'+p.id+' · Secretaria de '+esc(p.sec)+' · '+brl(totalPedido(p))+'</p>'+
+    (cancel&&reservado?'<div class="nota warn" style="margin:0 0 14px">'+ic('aviso')+'<span>O saldo reservado na ata volta para ela.'+(p.st==='ordem'?' A ordem '+esc(p.ord)+' já foi emitida: avise o fornecedor.':'')+'</span></div>':'')+
+    '<div class="campo"><label for="motivo">Justificativa (obrigatória)</label><textarea id="motivo" rows="4" data-ch="mot" placeholder="Explique o motivo, em pelo menos 10 letras.">'+esc(m.motivo||'')+'</textarea></div>'+
+    '<div class="small muted" style="margin-top:6px">Ficará registrada no pedido, com seu nome e a data.</div>'+
+    '<div class="acoes"><button class="btn '+(cancel?'':'neg')+'" data-act="confirmarmotivo"'+(ok?'':' disabled')+'>'+(cancel?'Cancelar o pedido':'Recusar o pedido')+'</button><button class="btn sec" data-act="fechar">Voltar</button></div></div></div>';
+  }
+  if(m.tipo==='conferir'){
+    return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="Conferir entrega"><div class="caixa" data-stop="1"><h1 style="font-size:22px">Conferir entrega</h1><p class="sub" style="margin-bottom:12px">'+p.id+' · ordem '+esc(p.ord)+'. Digite quanto chegou de cada item. O que não chegar volta ao saldo da ata.</p>'+
+    '<div class="rolagem"><table class="itens"><thead><tr><th>Item</th><th class="d">Pedido</th><th class="d">Chegou</th></tr></thead><tbody>'+p.itens.map(function(x){var i=itemDaAta(a,x.c);return '<tr><td>'+esc(i.d)+'</td><td class="d">'+x.q+'</td><td class="d"><input class="qtd" type="number" min="0" id="r'+x.c+'" data-ch="rec" data-c="'+x.c+'" value="'+(m.rec[x.c]!=null?m.rec[x.c]:x.q)+'" aria-label="Chegou de '+esc(i.d)+'"></td></tr>';}).join('')+'</tbody></table></div>'+
+    '<div class="acoes"><button class="btn" data-act="receber">Confirmar entrega</button><button class="btn sec" data-act="fechar">Cancelar</button></div></div></div>';
+  }
+  return '';
+}
+
+function render(){
+  if(S.tema==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',S.tema==='claro'?'light':'dark');
+  if(S.tela){app.className='login';app.innerHTML=viewLogin();return;}
+  app.className='shell';
+  if(S.cor==='azul')document.documentElement.removeAttribute('data-cor');else document.documentElement.setAttribute('data-cor',S.cor);
+  var v=S.view==='painel'?painel():S.view==='atas'?viewAtas():S.view==='pedidos'?viewPedidos():S.view==='guia'?viewGuia():S.view==='equipe'?viewEquipe():viewNovo();
+  var foco=document.activeElement&&document.activeElement.id,pos=null,sx=window.scrollX,sy=window.scrollY;
+  if(foco&&document.activeElement.selectionStart!=null)pos=document.activeElement.selectionStart;
+  app.innerHTML=menu()+'<main class="main">'+topo()+(S.papel==='ges'&&S.ent!=='todas'?'<div class="nota warn" style="margin:0 0 16px;align-items:center;flex-wrap:wrap">'+ic('aviso')+'<span style="flex:1">Você está visitando a <b>Secretaria de '+esc(S.ent)+'</b> como Gestor Geral.</span><button class="btn sec peq" data-act="voltarTodas">Voltar para todas</button></div>':'')+(S.msg?'<div class="nota ok" role="status" style="margin:0 0 16px">'+ic('certo')+'<span>'+esc(S.msg)+'</span></div>':'')+v+'</main>'+modal();
+  if(foco){var el=document.getElementById(foco);if(el){el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos);else{var vv=el.value;el.value='';el.value=vv;}}catch(e){}}}
+  if(foco&&sy!=null)window.scrollTo(sx,sy);
+}
+function flash(t){S.msg=t;render();clearTimeout(flash.t);flash.t=setTimeout(function(){S.msg='';render();},4500);}
+
+app.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  if(t.classList.contains('modal')&&e.target.closest('[data-stop]'))return;
+  var act=t.getAttribute('data-act'),id=t.getAttribute('data-id'),v=t.getAttribute('data-v');
+  var p=id?pedidos.filter(function(x){return x.id===id;})[0]:null;
+  if(act==='ir'){S.view=v;S.msg='';S.busca='';window.scrollTo(0,0);}
+  else if(act==='sair'){S.tela='login';S.cadOk=false;S.cadErro='';}
+  else if(act==='entrar'){S.tela=null;}
+  else if(act==='irCadastro'){S.tela='cadastro';S.cadOk=false;S.cadErro='';}
+  else if(act==='irLogin'){S.tela='login';}
+  else if(act==='enviarCadastro'){
+    var cn=document.getElementById('cnome').value.trim(),ce=document.getElementById('cemail').value.trim(),cs=document.getElementById('csetor').value,cp=document.getElementById('csenha').value,cc=document.getElementById('ccart').value.trim();
+    if(!convValido()){S.cadErro='Este convite expirou ou foi cancelado. Peça um novo link ao gestor.';}
+    else if(cn.length<3){S.cadErro='Informe o seu nome completo.';}
+    else if(ce.indexOf('@')<1){S.cadErro='Informe um e-mail válido.';}
+    else if(cp.length<8){S.cadErro='A senha precisa ter pelo menos 8 caracteres.';}
+    else{S.cadErro='';S.cadOk=true;usuarios.push({id:'u'+(usuarios.length+1),nome:cn,email:ce,cart:cc,cargo:cs==='Contratos'?'fin':cs==='Compras e Licitações'?'cmp':'sec',sec:'',st:'pendente',pedido:cs,em:hojeLocal()});}
+  }
+  else if(act==='voltarTodas'){S.ent='todas';S.view='painel';}
+  else if(act==='novoConv'){S.convite=novoCodigo();S.convAtivo=true;S.convExp=somaDias(S.convDias);flash('Novo link gerado, válido por '+S.convDias+' dias. O link anterior deixou de funcionar.');return;}
+  else if(act==='revConv'){S.convAtivo=false;flash('Link cancelado. Quem tentar usá-lo verá que expirou.');return;}
+  else if(act==='copiar'){try{navigator.clipboard.writeText('https://atas.exemplo.gov.br/convite/'+S.convite).then(function(){flash('Link copiado. Agora é só enviar aos funcionários.');},function(){flash('Copie o link manualmente: ele está na caixa acima.');});}catch(er){flash('Copie o link manualmente: ele está na caixa acima.');}return;}
+  else if(act==='aceitar'){var ua=usuarios.filter(function(x){return x.id===id;})[0],cg=document.getElementById('cg'+id).value,cs2=document.getElementById('cs'+id)?document.getElementById('cs'+id).value:'';ua.cargo=cg;ua.sec=cg==='sec'?cs2:'';ua.st='ativo';logAlt(ua.nome+': acesso liberado como '+CARGOS[cg]+(ua.sec?' ('+ua.sec+')':'')+'.');flash(ua.nome+' já pode entrar, com o cargo de '+CARGOS[cg]+'.');return;}
+  else if(act==='negar'){var un=usuarios.filter(function(x){return x.id===id;})[0];usuarios=usuarios.filter(function(x){return x.id!==id;});logAlt('Cadastro de '+un.nome+' recusado.');flash('Cadastro de '+un.nome+' recusado.');return;}
+  else if(act==='desat'||act==='reat'){var ud=usuarios.filter(function(x){return x.id===id;})[0];if(act==='desat'&&ud.cargo==='ges'&&gesAtivos(ud.id)===0){flash('Precisa existir pelo menos um Gestor Geral ativo.');return;}ud.st=act==='desat'?'inativo':'ativo';logAlt(ud.nome+(act==='desat'?': acesso desativado.':': acesso reativado.'));flash(ud.nome+(act==='desat'?' foi desativado e não entra mais no sistema.':' voltou a ter acesso.'));return;}
+  else if(act==='ata'){S.ataAberta=S.ataAberta===id?null:id;S.busca='';}
+  else if(act==='filtro'){S.filtro=v;}
+  else if(act==='fechar'){S.modal=null;}
+  else if(act==='ordem'){S.modal={tipo:'ordem',id:id};}
+  else if(act==='conferir'){S.modal={tipo:'conferir',id:id,rec:{}};}
+  else if(act==='aprovar'){var a=ata(p.ata);p.itens.forEach(function(x){itemDaAta(a,x.c).usado+=x.q;});p.st='aprovado';flash('Pedido '+p.id+' aprovado. O saldo da ata já foi reservado.');return;}
+  else if(act==='recusar'){S.modal={tipo:'recusar',id:id,motivo:''};}
+  else if(act==='cancelar'){S.modal={tipo:'cancelar',id:id,motivo:''};}
+  else if(act==='confirmarmotivo'){var mm=S.modal,pq=pedidos.filter(function(x){return x.id===mm.id;})[0];
+    if((mm.motivo||'').trim().length<10)return;
+    var quem=S.papel==='sec'?'Secretaria de '+S.sec:PAPEL[S.papel];
+    if(mm.tipo==='cancelar'&&(pq.st==='aprovado'||pq.st==='ordem')){var aq=ata(pq.ata),dv=0;pq.itens.forEach(function(x){itemDaAta(aq,x.c).usado-=x.q;dv+=x.q;});pq.devolvido=dv;}
+    pq.st=mm.tipo==='cancelar'?'cancelado':'recusado';pq.motivo=mm.motivo.trim();pq.quem=quem;pq.quando=hojeLocal();S.modal=null;
+    flash('Pedido '+pq.id+(mm.tipo==='cancelar'?' cancelado.':' recusado.')+' A justificativa ficou registrada.');return;}
+  else if(act==='emitir'){S.modal={tipo:'assinar',id:id};}
+  else if(act==='assinar'){var ps=pedidos.filter(function(x){return x.id===S.modal.id;})[0];if(!ps||ps.st!=='aprovado'||!cartDe(ps))return;ps.ord='OF-2026-'+String(119+pedidos.filter(function(x){return x.ord;}).length).padStart(4,'0');ps.st='ordem';ps.assEm=hojeLocal();S.modal={tipo:'ordem',id:ps.id};flash('OF '+ps.ord+' assinada por '+ps.por+' e enviada ao fornecedor.');return;}
+  else if(act==='receber'){var m=S.modal,pp=pedidos.filter(function(x){return x.id===m.id;})[0],aa=ata(pp.ata),dev=0;
+    pp.itens.forEach(function(x){var q=m.rec[x.c]!=null?parseInt(m.rec[x.c],10)||0:x.q;if(q>x.q)q=x.q;var f=x.q-q;if(f>0){itemDaAta(aa,x.c).usado-=f;dev+=f;}});
+    pp.st='entregue';pp.dev=dev;S.modal=null;flash(dev?'Entrega conferida. '+dev+' un. voltaram ao saldo da ata.':'Entrega conferida: tudo chegou.');return;}
+  else if(act==='enviar'){var r=S.rascunho,its=[];Object.keys(r.itens).forEach(function(k){var q=parseInt(r.itens[k],10)||0;if(q>0)its.push({c:parseInt(k,10),q:q});});
+    pedidos.push({id:'P-2026-00'+(40+pedidos.length-1),sec:escopoSec()||S.sec,por:(solicSec()||{}).nome||'Usuário da Secretaria de '+(escopoSec()||S.sec),cart:(solicSec()||{}).cart||'',ata:r.ata,itens:its,just:r.just.trim(),st:'aguardando',em:hojeLocal(),ord:null});
+    S.rascunho=null;S.view='pedidos';S.filtro='todos';flash('Pedido enviado ao Gestor de Contratos para aprovação.');return;}
+  render();
+});
+app.addEventListener('input',function(e){
+  var t=e.target,ch=t.getAttribute('data-ch');if(!ch)return;
+  if(ch==='qtd'){S.rascunho.itens[t.getAttribute('data-c')]=t.value;}
+  else if(ch==='just'){S.rascunho.just=t.value;}
+  else if(ch==='rec'){S.modal.rec[t.getAttribute('data-c')]=t.value;return;}
+  else if(ch==='mot'){S.modal.motivo=t.value;}
+  else if(ch==='busca'){S.busca=t.value;}
+  else return;
+  render();
+});
+app.addEventListener('change',function(e){
+  var t=e.target,ch=t.getAttribute('data-ch');if(!ch)return;
+  if(ch==='cor'){S.cor=t.value;}
+  else if(ch==='papel'){S.papel=t.value;S.view='painel';S.filtro='todos';}
+  else if(ch==='sec'){S.sec=t.value;S.rascunho=null;}
+  else if(ch==='tema'){S.tema=t.value;}
+  else if(ch==='ent'){S.ent=t.value;S.rascunho=null;S.view='painel';}
+  else if(ch==='cargopend'){var up=usuarios.filter(function(x){return x.id===t.getAttribute('data-id');})[0];up.cargo=t.value;}
+  else if(ch==='convDias'){S.convDias=parseInt(t.value,10);return;}
+  else if(ch==='secu'){var us=usuarios.filter(function(x){return x.id===t.getAttribute('data-id');})[0];var secAnt=us.sec;us.sec=t.value;logAlt(us.nome+': mudou da Secretaria de '+secAnt+' para a de '+t.value+'. O histórico anterior foi mantido.');flash(us.nome+' agora pertence à Secretaria de '+t.value+'.');return;}
+  else if(ch==='cargou'){var uc=usuarios.filter(function(x){return x.id===t.getAttribute('data-id');})[0];if(uc.cargo==='ges'&&t.value!=='ges'&&gesAtivos(uc.id)===0){flash('Precisa existir pelo menos um Gestor Geral ativo.');return;}var cargoAnt=uc.cargo;uc.cargo=t.value;uc.sec=t.value==='sec'?(uc.sec||SECRETARIAS[0]):'';logAlt(uc.nome+': cargo mudou de '+CARGOS[cargoAnt]+' para '+CARGOS[t.value]+'.');flash(uc.nome+' agora é '+CARGOS[t.value]+'.');return;}
+  else if(ch==='ataN'){S.rascunho={ata:t.value,itens:{},just:S.rascunho?S.rascunho.just:''};S.busca='';}
+  else return;
+  render();
+});
+render();
+})();
+</script>
+
+</body></html>
