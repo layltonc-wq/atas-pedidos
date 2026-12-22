@@ -240,7 +240,7 @@ h1,h2,b,strong{color:var(--ink)}
 </style>
 </head><body>
 
-<div class="aviso">ESBOÇO PARA VALIDAÇÃO · dados fictícios · nada aqui é gravado · versão 12</div>
+<div class="aviso">ESBOÇO PARA VALIDAÇÃO · dados fictícios · nada aqui é gravado · versão 13</div>
 <div class="shell" id="app"></div>
 
 <script>
@@ -420,7 +420,7 @@ function podeAprovar(){return S.papel==='fin'||S.papel==='ges';}
 function podeEmitir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
 function podeConferir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
 function podeCancelar(p){
-  if(S.papel==='con')return false;
+  if(S.papel==='con'||S.papel==='cmp')return false;
   if(S.papel==='sec')return p.sec===S.sec&&(p.st==='aguardando'||p.st==='aprovado');
   return p.st==='aguardando'||p.st==='aprovado'||p.st==='ordem';
 }
@@ -544,7 +544,7 @@ function viewGuia(){
    papel('Gestor Geral','Controla tudo','Tudo: todas as secretarias, atas, pedidos, saldos e a equipe.',['<b>Fiscaliza</b> o sistema inteiro e pode <b>entrar em qualquer secretaria</b> para ver como ela vê.','Aprova, recusa, cancela e emite ordens, como o Gestor de Contratos e as Secretarias.','<b>Convida</b> a equipe por link, <b>aceita os cadastros</b> e ajusta o cargo de cada um.'],'perder o controle: nenhum acesso é liberado sem a aprovação dele. Pode haver mais de um Gestor Geral (por exemplo, um suplente), e sempre fica pelo menos um ativo.')+
    papel('Secretaria','Saúde, Educação ou Assistência Social','Só os pedidos da sua própria secretaria e o saldo das atas.',['Cria um <b>novo pedido</b>: escolhe a ata, digita as quantidades e justifica.','Acompanha em que etapa o pedido está.','No fim do processo, <b>emite e assina a ordem de fornecimento (OF)</b> do pedido aprovado. A assinatura é única: o profissional que pediu, com o número da carteira. A OF segue então para o fornecedor.','<b>Confere a entrega</b>: digita o que chegou. O que faltou volta ao saldo da ata.'],'aprovar o próprio pedido, ver os pedidos das outras secretarias nem pertencer a mais de uma secretaria. Só cancela os pedidos dela que ainda não têm ordem emitida.')+
    papel('Gestor de Contratos','Autoriza o gasto','Tudo: todas as secretarias, todas as atas, saldos e o consumo de cada secretaria.',['<b>Aprova ou recusa</b> os pedidos recebidos.','Ao aprovar, o saldo da ata já fica reservado.','Acompanha atas perto do vencimento e o consumo por secretaria.'],'aprovar um pedido que passa do saldo da ata: o botão fica bloqueado e a secretaria é avisada.')+
-   papel('Setor de Compras','Executa a compra','Tudo, como o Gestor de Contratos, com foco nos pedidos já aprovados.',['Acompanha os pedidos aprovados e as ordens emitidas pelas secretarias.','Consulta as atas, os fornecedores, preços e saldos.','Acompanha a entrega até a conferência.'],'emitir a ordem de fornecimento: quem emite é a secretaria que pediu.')+
+   papel('Setor de Compras','Acompanha a compra','Tudo, como o Gestor de Contratos, com foco nos pedidos já aprovados.',['Acompanha os pedidos aprovados e as ordens emitidas pelas secretarias.','Consulta as atas, os fornecedores, preços e saldos.','Acompanha a entrega até a conferência.'],'aprovar ou cancelar pedidos, nem emitir a ordem de fornecimento: quem emite e assina é a secretaria que pediu.')+
    papel('Somente consulta','Fiscalização','Tudo, em modo leitura: atas, saldos, pedidos e histórico.',['Acompanha e confere o que acontece, sem alterar nada.'],'aprovar, emitir, cancelar ou criar pedidos.')+'</div>'+
    '<h2>Cada aba</h2><div class="grade">'+
    aba('painel',['Painel','Resumo geral: saldo disponível, pedidos aguardando, atas vencendo, consumo das atas e de cada secretaria.'])+
@@ -588,6 +588,15 @@ function viewLogin(){
 
 function modal(){
   var m=S.modal;if(!m)return '';
+  if(m.tipo==='revisar'){
+    var r=S.rascunho,ar=ata(r.ata),its=ar.itens.filter(function(i){return (parseInt(r.itens[i.c],10)||0)>0;}),tt=0;
+    var lin=its.map(function(i){var q=parseInt(r.itens[i.c],10)||0,v=q*i.p;tt+=v;return '<tr><td>'+esc(i.d)+'<div class="small muted">'+esc(i.un)+' · '+brl(i.p)+'</div></td><td class="d"><b>'+q.toLocaleString('pt-BR')+'</b></td><td class="d">'+brl(v)+'</td></tr>';}).join('');
+    return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="Revisar pedido"><div class="caixa" data-stop="1"><h1 style="font-size:22px">Revise seu pedido</h1><p class="sub" style="margin-bottom:14px">Confira antes de enviar. Depois de enviado, quem aprova é o Gestor de Contratos.</p>'+
+     '<div data-rev="ata"><span class="tag">ATA '+esc(ar.num)+'</span><div class="small muted" style="margin-top:4px">'+esc(ar.obj)+' · Secretaria de '+esc(escopoSec()||S.sec)+'</div><div class="rolagem" style="max-height:46vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Qtd</th><th class="d">Valor</th></tr></thead><tbody>'+lin+'</tbody></table></div>'+
+     (r.just.trim()?'<div class="small muted" style="margin-top:10px">Justificativa: '+esc(r.just.trim())+'</div>':'')+
+     '<div class="linha" style="align-items:center;margin-top:12px"><span class="small muted">'+its.length+' item(ns)</span><div style="text-align:right"><div class="small muted">Total do pedido</div><div class="valor">'+brl(tt)+'</div></div></div></div>'+
+     '<div class="acoes"><button class="btn" data-act="confirmarEnvio">Confirmar e enviar</button><button class="btn sec" data-act="fechar">Voltar e corrigir</button></div></div></div>';
+  }
   var p=pedidos.filter(function(x){return x.id===m.id;})[0],a=ata(p.ata);
   if(m.tipo==='ordem'||m.tipo==='assinar'){
     var prev=m.tipo==='assinar';
@@ -670,7 +679,8 @@ app.addEventListener('click',function(e){
   else if(act==='receber'){var m=S.modal,pp=pedidos.filter(function(x){return x.id===m.id;})[0],aa=ata(pp.ata),dev=0;
     pp.itens.forEach(function(x){var q=m.rec[x.c]!=null?parseInt(m.rec[x.c],10)||0:x.q;if(q>x.q)q=x.q;var f=x.q-q;if(f>0){itemDaAta(aa,x.c).usado-=f;dev+=f;}});
     pp.st='entregue';pp.dev=dev;S.modal=null;flash(dev?'Entrega conferida. '+dev+' un. voltaram ao saldo da ata.':'Entrega conferida: tudo chegou.');return;}
-  else if(act==='enviar'){var r=S.rascunho,its=[];Object.keys(r.itens).forEach(function(k){var q=parseInt(r.itens[k],10)||0;if(q>0)its.push({c:parseInt(k,10),q:q});});
+  else if(act==='enviar'){S.modal={tipo:'revisar'};}
+  else if(act==='confirmarEnvio'){S.modal=null;var r=S.rascunho,its=[];Object.keys(r.itens).forEach(function(k){var q=parseInt(r.itens[k],10)||0;if(q>0)its.push({c:parseInt(k,10),q:q});});
     pedidos.push({id:'P-2026-00'+(40+pedidos.length-1),sec:escopoSec()||S.sec,por:(solicSec()||{}).nome||'Usuário da Secretaria de '+(escopoSec()||S.sec),cart:(solicSec()||{}).cart||'',ata:r.ata,itens:its,just:r.just.trim(),st:'aguardando',em:hojeLocal(),ord:null});
     S.rascunho=null;S.view='pedidos';S.filtro='todos';flash('Pedido enviado ao Gestor de Contratos para aprovação.');return;}
   render();
