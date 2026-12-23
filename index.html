@@ -2136,7 +2136,7 @@ function donut(usado,total){
   return '<svg viewBox="0 0 140 140" role="img" aria-label="'+Math.round(pc*100)+'% consumido"><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="70" cy="70" r="'+r+'" fill="none" stroke="var(--brand)" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(c*pc)+' '+c+'" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)" font-family="IBM Plex Sans,sans-serif">'+Math.round(pc*100)+'%</text><text x="70" y="88" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">consumido</text></svg>';
 }
 function painel(){
-  var tot=atas.reduce(function(s,a){return s+totalAta(a);},0),sal=atas.reduce(function(s,a){return s+saldoAta(a);},0);
+  var atas=atasVis(),tot=atas.reduce(function(s,a){return s+totalAta(a);},0),sal=atas.reduce(function(s,a){return s+saldoAta(a);},0);
   var venc=atas.filter(function(a){return dias(a.fim)<=90;}).length;
   var consumo=SECRETARIAS.map(function(s){var v=0;pedidos.forEach(function(p){if(p.sec===s&&(p.st==='aprovado'||p.st==='ordem'||p.st==='entregue'))v+=totalPedido(p);});return {s:s,v:v};});
   var max=Math.max.apply(null,consumo.map(function(c){return c.v;}).concat([1]));
@@ -2154,11 +2154,12 @@ function cartaoAta(a){
   return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span> '+(dv<=90?'<span class="pill p-aguardando">Vence em '+dv+' dias</span>':'')+'<div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo de '+brl(totalAta(a))+'</div></div></div><div class="barra" role="img" aria-label="'+pc+'% consumido"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div><div class="small muted">'+pc+'% consumido · vigência até '+fmtD(a.fim)+'</div></div>';
 }
 
-function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(S.papel==='tec'?'<div style="margin-top:12px"><button class="btn" data-act="novaAta">Cadastrar ata</button> <button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Técnico precisa cadastrar as atas.')+'</div>';}
+function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(S.papel==='tec'?'<div style="margin-top:12px"><button class="btn" data-act="novaAta">Cadastrar ata</button> <button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Técnico precisa cadastrar as atas'+(escopoSec()?' e marcar a sua secretaria':'')+'.')+'</div>';}
 function viewAtas(){
+  var atas=atasVis();
   return cabPag('Atas','Todas as atas e contratos, com o saldo de cada item sempre atualizado.',atas.length+' vigentes')+(atas.length?(S.papel==='tec'?'<div style="margin-bottom:14px"><button class="btn" data-act="novaAta">Cadastrar ata</button></div>':''):semAtas())+atas.map(function(a){
     var aberta=S.ataAberta===a.id,usado=totalAta(a)-saldoAta(a),pc=Math.round(usado/totalAta(a)*100);
-    return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span><div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div><div class="small muted" style="margin-top:4px">Vigência até '+fmtD(a.fim)+' · valor total '+brl(totalAta(a))+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo · '+pc+'% usado</div></div></div>'+
+    return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span><div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div>'+(escopoSec()?'':'<div class="small muted">'+(a.secs.length?'Secretarias: '+a.secs.map(esc).join(', '):'<b>Sem secretaria definida</b>')+'</div>')+'<div class="small muted" style="margin-top:4px">Vigência até '+fmtD(a.fim)+' · valor total '+brl(totalAta(a))+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo · '+pc+'% usado</div></div></div>'+
     '<div class="barra"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div>'+
     (S.papel==='tec'?'<button class="btn cinza peq" data-act="editarAta" data-id="'+a.id+'">Corrigir</button> ':'')+'<button class="btn sec peq" data-act="ata" data-id="'+a.id+'" aria-expanded="'+aberta+'">'+(aberta?'Esconder itens':'Ver '+a.itens.length+' itens')+'</button>'+
     (aberta?campoBusca(a,filtraItens(a).length)+'<div class="rolagem" style="margin-top:12px;max-height:60vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Preço</th><th class="d">Saldo</th><th class="d">Teto</th><th class="d">Usado</th></tr></thead><tbody>'+filtraItens(a).map(function(i){return '<tr><td>'+esc(i.d)+'<div class="small muted">'+esc(i.un)+'</div></td><td class="d">'+brl(i.p)+'</td><td class="d"><b>'+saldoItem(i).toLocaleString('pt-BR')+'</b></td><td class="d">'+i.teto.toLocaleString('pt-BR')+'</td><td class="d">'+i.usado.toLocaleString('pt-BR')+'</td></tr>';}).join('')+'</tbody></table></div>':'')+'</div>';}).join('');
@@ -2198,6 +2199,7 @@ function viewPedidos(){
 }
 
 function viewNovo(){
+  var atas=atasVis();if(S.rascunho&&!atas.some(function(a){return a.id===S.rascunho.ata;}))S.rascunho=null;
   if(!atas.length)return cabPag('Novo pedido','Ainda não há atas cadastradas.')+semAtas();
   var r=S.rascunho||(S.rascunho={ata:atas[0].id,itens:{},just:''}),a=ata(r.ata),tot=0;
   a.itens.forEach(function(i){var q0=parseInt(r.itens[i.c]||0,10)||0;tot+=q0*i.p;});
@@ -2272,7 +2274,7 @@ function viewLogin(){
   }else if(S.cadOk){
     form='<div class="nota ok" style="margin:0 0 16px">'+ic('certo')+'<span><b>Pedido de acesso enviado.</b> O gestor vai analisar e definir o seu cargo. Você poderá entrar assim que for aprovado.</span></div><button class="btn sec" data-act="irLogin">Voltar para o login</button>';
   }else{
-    form='<h2 style="margin-top:0">Criar conta</h2><p class="sub" style="margin-bottom:16px">'+(PRIMEIRO?'Primeiro acesso do responsável pelo sistema.':'Você recebeu um convite do gestor. Preencha os dados abaixo.')+'</p>'+(PRIMEIRO||convValido()?'':'<div class="nota bad" style="margin:0 0 16px">'+ic('aviso')+'<span>Este convite expirou ou foi cancelado. Peça um novo link ao gestor.</span></div>')+'<div class="form-g"><div class="campo"><label for="cnome">Nome completo</label><input type="text" id="cnome"></div><div class="campo"><label for="cemail">E-mail institucional</label><input type="email" id="cemail" autocomplete="username"></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="csetor">Secretaria ou setor</label><select id="csetor">'+optSetores('')+'</select></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="ccart">Nº da carteira profissional</label><input type="text" id="ccart" placeholder="Aparece na assinatura da ordem de fornecimento"></div><div class="campo"><label for="csenha">Crie uma senha</label><input type="password" id="csenha" autocomplete="new-password" placeholder="mínimo de 10 caracteres"></div>'+(S.cadErro?'<div class="nota bad" style="margin:0">'+ic('aviso')+'<span>'+esc(S.cadErro)+'</span></div>':'')+'<button class="btn" data-act="enviarCadastro"'+(S.ocupado?' disabled':'')+'>'+(S.ocupado?'Enviando...':PRIMEIRO?'Criar conta':'Enviar pedido de acesso')+'</button><div class="small muted">Já tem conta? <button class="linklike" data-act="irLogin">Entrar</button></div></div>';
+    form='<h2 style="margin-top:0">Criar conta</h2><p class="sub" style="margin-bottom:16px">'+(PRIMEIRO?'Primeiro acesso do responsável pelo sistema.':'Você recebeu um convite do gestor. Preencha os dados abaixo.')+'</p>'+(PRIMEIRO||convValido()?'':'<div class="nota bad" style="margin:0 0 16px">'+ic('aviso')+'<span>Este convite expirou ou foi cancelado. Peça um novo link ao gestor.</span></div>')+'<div class="form-g"><div class="campo"><label for="cnome">Nome completo</label><input type="text" id="cnome"></div><div class="campo"><label for="cemail">E-mail institucional</label><input type="email" id="cemail" autocomplete="username"></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="csetor">Secretaria ou setor</label><select id="csetor">'+optSetores('')+'</select></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="ccart">Nº da carteira profissional</label><input type="text" id="ccart" placeholder="Opcional"></div><div class="campo"><label for="csenha">Crie uma senha</label><input type="password" id="csenha" autocomplete="new-password" placeholder="mínimo de 10 caracteres"></div>'+(S.cadErro?'<div class="nota bad" style="margin:0">'+ic('aviso')+'<span>'+esc(S.cadErro)+'</span></div>':'')+'<button class="btn" data-act="enviarCadastro"'+(S.ocupado?' disabled':'')+'>'+(S.ocupado?'Enviando...':PRIMEIRO?'Criar conta':'Enviar pedido de acesso')+'</button><div class="small muted">Já tem conta? <button class="linklike" data-act="irLogin">Entrar</button></div></div>';
   }
   return '<div class="entrada">'+lado+'<section class="form"><div class="card">'+form+'</div></section></div>';
 }
@@ -2416,7 +2418,7 @@ function camposAss(sec,tipo,p){var u=ultimaOF(sec,tipo);
 function abrirOF(id){var p=pedidos.filter(function(x){return x.id===id;})[0],u=ultimaOF(p.sec),m=camposAss(p.sec,'profissional',p);m.tipo='assinar';m.quem='profissional';m.id=id;m.entrega=u?u.entrega:'';m.erro='';S.modal=m;}
 function emitirOF(){
   var m=S.modal,d={nome:(m.nome||'').trim(),cargo:(m.cargo||'').trim(),reg:(m.reg||'').trim(),entrega:(m.entrega||'').trim()};
-  m.erro=d.nome.length<3?'Informe o nome de quem vai assinar.':d.cargo.length<3?'Informe o cargo ou a profissão.':(m.quem==='profissional'&&!d.reg)?'Informe o nº do registro profissional.':d.entrega.length<5?'Informe o endereço de entrega.':'';
+  m.erro=d.nome.length<3?'Informe o nome de quem vai assinar.':d.cargo.length<3?'Informe o cargo ou a profissão.':d.entrega.length<5?'Informe o endereço de entrega.':'';
   if(m.erro){render();return;}
   var id=m.id;fazer(function(){return assinar(id,d);},'OF emitida. Imprima, carimbe e assine antes de enviar ao fornecedor.',function(){S.modal={tipo:'ordem',id:id};});
 }
@@ -2431,7 +2433,7 @@ function folhaOF(p,a,prev,d){
 function modalOF(m,p,a){
   var prev=m.tipo==='assinar',corpo='';
   var campo=function(k,rot,ph){return '<div class="campo"><label for="of-'+k+'">'+rot+'</label><input type="text" id="of-'+k+'" data-of="'+k+'" maxlength="'+(k==='entrega'?300:120)+'" value="'+esc(m[k]||'')+'" placeholder="'+(ph||'')+'"></div>';};
-  if(prev)corpo='<h1 style="font-size:22px">Emitir a OF</h1><p class="sub" style="margin-bottom:14px">'+p.id+' · quem vai carimbar e assinar, e onde entregar.</p><div class="form-g" style="margin-bottom:16px"><div class="campo"><label for="of-quem">Quem assina</label><select id="of-quem" data-of="quem"><option value="profissional"'+(m.quem==='profissional'?' selected':'')+'>Profissional responsável</option><option value="secretario"'+(m.quem==='secretario'?' selected':'')+'>Secretário(a)</option></select></div>'+campo('nome','Nome completo')+campo('cargo','Cargo ou profissão',m.quem==='profissional'?'Ex.: Nutricionista':'')+campo('reg',m.quem==='profissional'?'Nº do registro profissional':'Matrícula (opcional)')+campo('entrega','Endereço de entrega','Rua, número, bairro e ponto de referência')+(m.erro?'<div class="nota bad" role="alert" style="margin:0">'+ic('aviso')+'<span>'+esc(m.erro)+'</span></div>':'')+'<button class="btn" data-act="emitirOF">Emitir a OF</button><button class="btn sec" data-act="fechar">Voltar</button></div>';
+  if(prev)corpo='<h1 style="font-size:22px">Emitir a OF</h1><p class="sub" style="margin-bottom:14px">'+p.id+' · quem vai carimbar e assinar, e onde entregar.</p><div class="form-g" style="margin-bottom:16px"><div class="campo"><label for="of-quem">Quem assina</label><select id="of-quem" data-of="quem"><option value="profissional"'+(m.quem==='profissional'?' selected':'')+'>Profissional responsável</option><option value="secretario"'+(m.quem==='secretario'?' selected':'')+'>Secretário(a)</option></select></div>'+campo('nome','Nome completo')+campo('cargo','Cargo ou profissão',m.quem==='profissional'?'Ex.: Nutricionista':'')+campo('reg',m.quem==='profissional'?'Nº do registro profissional (opcional)':'Matrícula (opcional)')+campo('entrega','Endereço de entrega','Rua, número, bairro e ponto de referência')+(m.erro?'<div class="nota bad" role="alert" style="margin:0">'+ic('aviso')+'<span>'+esc(m.erro)+'</span></div>':'')+'<button class="btn" data-act="emitirOF">Emitir a OF</button><button class="btn sec" data-act="fechar">Voltar</button></div>';
   var d=prev?{nome:m.nome,cargo:m.cargo,reg:m.reg,entrega:m.entrega}:{nome:p.assNome,cargo:p.assCargo,reg:p.assReg,entrega:p.entrega};
   return '<div class="modal" role="dialog" aria-modal="true" aria-label="Ordem de fornecimento"><div class="caixa" data-stop="1">'+corpo+(prev?'':folhaOF(p,a,false,d)+'<div class="acoes" style="border:none"><button class="btn" data-act="imprimir">Imprimir ou salvar em PDF</button><button class="btn sec" data-act="fechar">Fechar</button></div>')+'</div></div>';
 }
@@ -2459,14 +2461,14 @@ function lerItens(txt){
 }
 function abrirAta(id){
   var a=id?ata(id):null,n=function(v){return String(v).replace('.',',');};
-  S.modal={tipo:'ata',id:id||null,num:a?a.num:'',forn:a?a.forn:'',cnpj:a?a.cnpj:'',obj:a?a.obj:'',fim:a?a.fim:'',travada:!!(a&&a.travada),conferido:null,erros:[],excluir:false,
+  S.modal={tipo:'ata',id:id||null,num:a?a.num:'',forn:a?a.forn:'',cnpj:a?a.cnpj:'',obj:a?a.obj:'',fim:a?a.fim:'',secs:a?a.secs.slice():[],travada:!!(a&&a.travada),conferido:null,erros:[],excluir:false,
     itens:a?a.base.map(function(i){return [i.c,i.d,i.un,i.teto,n(i.p),i.usado].join('\t');}).join('\n'):''};
 }
 function modalAta(m){
   var campo=function(k,rot,tipo,ph){return '<div class="campo"><label for="ata-'+k+'">'+rot+'</label><input type="'+(tipo||'text')+'" id="ata-'+k+'" data-ata="'+k+'" value="'+esc(m[k])+'" placeholder="'+(ph||'')+'"></div>';};
   var conf='';
   if(m.conferido){var tot=m.conferido.reduce(function(s,i){return s+i.teto*i.p;},0);conf='<div class="nota ok" style="margin:0">'+ic('certo')+'<span><b>'+m.conferido.length+' itens, total '+brl(tot)+'.</b> Compare com a ata e salve.</span></div><div class="rolagem" style="max-height:30vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Qtd</th><th class="d">Preço</th><th class="d">Consumido</th></tr></thead><tbody>'+m.conferido.map(function(i){return '<tr><td>'+i.c+'. '+esc(i.d)+'<div class="small muted">'+esc(i.un)+'</div></td><td class="d">'+i.teto.toLocaleString('pt-BR')+'</td><td class="d">'+brl(i.p)+'</td><td class="d">'+i.usado.toLocaleString('pt-BR')+'</td></tr>';}).join('')+'</tbody></table></div><button class="btn" data-act="salvarAta">Salvar a ata</button>';}
-  return '<div class="modal" role="dialog" aria-modal="true" aria-label="Cadastro de ata"><div class="caixa" data-stop="1"><h1 style="font-size:22px">'+(m.id?'Corrigir ata':'Cadastrar ata')+'</h1><div class="form-g" style="margin-top:12px">'+campo('num','Número da ata','text','012/2026')+campo('forn','Fornecedor')+campo('cnpj','CNPJ do fornecedor (opcional)')+campo('obj','Objeto','text','Gêneros alimentícios')+campo('fim','Vigente até','date')+
+  return '<div class="modal" role="dialog" aria-modal="true" aria-label="Cadastro de ata"><div class="caixa" data-stop="1"><h1 style="font-size:22px">'+(m.id?'Corrigir ata':'Cadastrar ata')+'</h1><div class="form-g" style="margin-top:12px">'+campo('num','Número da ata','text','012/2026')+campo('forn','Fornecedor')+campo('cnpj','CNPJ do fornecedor (opcional)')+campo('obj','Objeto','text','Gêneros alimentícios')+campo('fim','Vigente até','date')+'<fieldset class="campo" style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:13px">Secretarias que podem usar esta ata</legend>'+SECRETARIAS.map(function(x){return '<label style="display:flex;gap:8px;align-items:center;margin-top:6px;text-transform:none"><input type="checkbox" style="width:auto" data-sec="'+x+'"'+(m.secs.indexOf(x)>=0?' checked':'')+'>'+x+'</label>';}).join('')+'<div class="small muted" style="margin-top:4px">Marcando mais de uma, o saldo é dividido entre elas.</div></fieldset>'+
    (m.travada?'<div class="nota warn" style="margin:0">'+ic('aviso')+'<span>Esta ata já tem pedido aprovado. Os itens não podem mais ser alterados.</span></div>':'<div class="campo"><label for="ata-itens">Itens (copie do Excel e cole aqui)</label><textarea id="ata-itens" data-ata="itens" rows="8" spellcheck="false" style="white-space:pre;overflow:auto;font-family:monospace">'+esc(m.itens)+'</textarea><div class="small muted" style="margin-top:4px">Colunas nesta ordem: item, descrição, unidade, quantidade, preço unitário e, se houver, já consumido. Digitando à mão, separe com ponto e vírgula: 1;Arroz;KG;5000;4,28</div></div>')+
    (m.erros.length?'<div class="nota bad" role="alert" style="margin:0">'+ic('aviso')+'<span>'+m.erros.slice(0,6).map(esc).join('<br>')+(m.erros.length>6?'<br>e mais '+(m.erros.length-6):'')+'</span></div>':'')+conf+
    (m.conferido?'':'<button class="btn" data-act="conferirAta">Conferir</button>')+
@@ -2476,11 +2478,14 @@ function conferirAta(){
   var m=S.modal,er=[];
   if(!m.num.trim()||!m.forn.trim()||!m.obj.trim())er.push('Preencha número, fornecedor e objeto.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(m.fim))er.push('Informe a data de vigência.');
+  if(!m.secs.length)er.push('Marque pelo menos uma secretaria.');
+  var fora=m.id?pedidos.filter(function(p){return p.ata===m.id&&m.secs.indexOf(p.sec)<0;})[0]:null;
+  if(fora)er.push('A Secretaria de '+fora.sec+' já tem pedido nesta ata. Mantenha ela marcada.');
   var r=m.travada?{itens:ata(m.id).base,erros:[]}:lerItens(m.itens);
   m.erros=er.concat(r.erros);m.conferido=m.erros.length?null:r.itens;render();
 }
 function salvarAta(){
-  var m=S.modal,d={num:m.num.trim(),forn:m.forn.trim(),cnpj:m.cnpj.trim(),obj:m.obj.trim(),fim:m.fim},id=m.id;
+  var m=S.modal,d={num:m.num.trim(),forn:m.forn.trim(),cnpj:m.cnpj.trim(),obj:m.obj.trim(),fim:m.fim,secs:m.secs},id=m.id;
   if(!m.travada)d.itens=m.conferido;
   fazer(function(){if(id)return FB.upd(R('atas',id),d);d.reservas={};return FB.set(FB.doc(C('atas')),d);},'Ata '+d.num+' salva.');
 }
@@ -2505,6 +2510,8 @@ app.addEventListener('input',function(e){
   var a=t.getAttribute('data-ata');if(a){S.modal[a]=t.value;if(S.modal.conferido){S.modal.conferido=null;render();}}
 });
 app.addEventListener('change',function(e){
+  var sc=e.target.getAttribute('data-sec');
+  if(sc){var mm=S.modal;mm.secs=SECRETARIAS.filter(function(x){return x===sc?e.target.checked:mm.secs.indexOf(x)>=0;});if(mm.conferido){mm.conferido=null;render();}return;}
   if(e.target.getAttribute('data-of')!=='quem')return;var m=S.modal,p=pedidos.filter(function(x){return x.id===m.id;})[0],c=camposAss(p.sec,e.target.value,p);
   m.quem=e.target.value;m.nome=c.nome;m.cargo=c.cargo;m.reg=c.reg;m.erro='';render();
 });
@@ -2541,9 +2548,13 @@ function novoConvite(){
   b.set(R('convites',cod),{ativo:true,em:FB.agora(),exp:FB.Ts.fromMillis(Date.now()+S.convDias*864e5)});return b.commit();
 }
 function cancelaConvite(){return FB.upd(R('convites',S.convite),{ativo:false});}
+var SECS_EXEMPLO={a1:['Saúde','Educação','Assistência Social'],a2:['Educação'],a3:['Educação','Saúde'],a4:['Saúde'],a5:['Assistência Social','Educação']};
+// Atas de exemplo carregadas antes de existir a marcação por secretaria.
+function marcarExemplos(s){s.docs.forEach(function(d){if(!d.data().secs&&SECS_EXEMPLO[d.id])FB.upd(R('atas',d.id),{secs:SECS_EXEMPLO[d.id]}).catch(function(){});});}
+function atasVis(){var e=escopoSec();return e?atas.filter(function(a){return a.secs.indexOf(e)>=0;}):atas;}
 function carregarExemplo(){
   var b=FB.batch(DB);
-  EXEMPLO.forEach(function(a){b.set(R('atas',a.id),{num:a.num,forn:a.forn,obj:a.obj,fim:a.fim,itens:a.itens,reservas:{}});});
+  EXEMPLO.forEach(function(a){b.set(R('atas',a.id),{secs:SECS_EXEMPLO[a.id],num:a.num,forn:a.forn,obj:a.obj,fim:a.fim,itens:a.itens,reservas:{}});});
   return b.commit();
 }
 function lerPedido(tx,id,st){return tx.get(R('pedidos',id)).then(function(d){
@@ -2567,7 +2578,7 @@ function receber(id,rec){return FB.tx(DB,function(tx){return lerPedido(tx,id,['o
 // O usado de cada item = o que já vinha consumido na ata + as reservas dos pedidos.
 function montaAta(id,x){
   var us={};Object.keys(x.reservas||{}).forEach(function(p){var r=x.reservas[p];Object.keys(r).forEach(function(c){us[c]=(us[c]||0)+r[c];});});
-  return {id:id,num:x.num,forn:x.forn,cnpj:x.cnpj||'',obj:x.obj,fim:x.fim,base:x.itens,travada:Object.keys(x.reservas||{}).length>0,itens:x.itens.map(function(i){return {c:i.c,d:i.d,un:i.un,p:i.p,teto:i.teto,usado:i.usado+(us[i.c]||0)};})};
+  return {id:id,secs:x.secs||[],num:x.num,forn:x.forn,cnpj:x.cnpj||'',obj:x.obj,fim:x.fim,base:x.itens,travada:Object.keys(x.reservas||{}).length>0,itens:x.itens.map(function(i){return {c:i.c,d:i.d,un:i.un,p:i.p,teto:i.teto,usado:i.usado+(us[i.c]||0)};})};
 }
 function montaPedido(id,x){
   var its=Object.keys(x.itens).map(function(c){return {c:+c,q:x.itens[c]};}).sort(function(a,b){return a.c-b.c;}),tot=0,rec=0;
@@ -2581,7 +2592,7 @@ function abrir(){
   parar();atas=[];pedidos=[];usuarios=[];REGISTRO=[];S.view='painel';S.ent='todas';S.rascunho=null;S.modal=null;S.filtro='todos';
   var ano=new Date().getFullYear(),nAtas=false,brutos=null;
   function junta(){if(nAtas&&brutos)pedidos=brutos.filter(function(p){return ata(p.ata);});}
-  ouvir(C('atas'),function(s){atas=s.docs.map(function(d){return montaAta(d.id,d.data());});nAtas=true;junta();});
+  ouvir(S.papel==='sec'?FB.query(C('atas'),FB.where('secs','array-contains',S.sec)):C('atas'),function(s){if(S.papel==='tec')marcarExemplos(s);atas=s.docs.map(function(d){return montaAta(d.id,d.data());});nAtas=true;junta();});
   var f=[C('pedidos'),FB.where('ano','in',[ano-1,ano])];if(S.papel==='sec')f.push(FB.where('sec','==',S.sec));
   ouvir(FB.query.apply(null,f),function(s){brutos=s.docs.map(function(d){return montaPedido(d.id,d.data());});junta();});
   if(ehAdmin()){
