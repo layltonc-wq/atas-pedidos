@@ -123,7 +123,7 @@ textarea{resize:vertical}
 .doc th,.doc td{border:1px solid #bbb;padding:6px 8px;text-align:left}
 .doc th{background:#eef1f6}
 .doc .d{text-align:right}
-.doc .ass{display:flex;gap:28px;margin-top:34px}
+@media print{body>*:not(#app){display:none!important}body,#app{display:block!important;background:#fff!important;padding:0!important}#app>*:not(.modal){display:none!important}.modal{position:static!important;display:block!important;background:none!important;backdrop-filter:none!important;padding:0!important;overflow:visible!important}.modal .caixa{box-shadow:none!important;padding:0!important;max-width:none!important;background:#fff!important}.modal .acoes{display:none!important}}.doc .ass{display:flex;gap:28px;margin-top:34px}
 .doc .ass div{flex:1;border-top:1px solid #333;text-align:center;font-size:11.5px;padding-top:4px;color:#444}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:30;box-shadow:0 -6px 20px -12px rgba(15,27,51,.25)}
@@ -2079,8 +2079,8 @@ function ata(id){return atas.filter(function(a){return a.id===id;})[0];}
 var CARGOS={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria (faz pedidos)',con:'Somente consulta (fiscalização)',tec:'Técnico do sistema'};
 var SETORES=SECRETARIAS.concat(['Contratos','Compras e Licitações']);
 var S={tema:'auto',ent:'todas',tela:'carregando',ocupado:false,erro:false,logErro:'',logOk:'',cadOk:false,cadErro:'',convite:'',convDias:7,convExp:'',convAtivo:false,cor:'azul',papel:'con',sec:'',view:'painel',filtro:'todos',busca:'',ataAberta:null,modal:null,rascunho:null,msg:''};
-var ST={aguardando:'Aguardando gestor de contratos',aprovado:'Aprovado',ordem:'OF assinada · com o fornecedor',entregue:'Entregue',recusado:'Recusado',cancelado:'Cancelado'};
-var PASSOS=['Pedido','Aprovado','OF assinada','Entregue'];
+var ST={aguardando:'Aguardando gestor de contratos',aprovado:'Aprovado',ordem:'OF emitida · aguardando entrega',entregue:'Entregue',recusado:'Recusado',cancelado:'Cancelado'};
+var PASSOS=['Pedido','Aprovado','OF emitida','Entregue'];
 var FEITOS={aguardando:0,aprovado:1,ordem:2,entregue:4};
 var app=document.getElementById('app');
 function somaDias(n){var x=d(hojeLocal());x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
@@ -2102,7 +2102,7 @@ function saldoAta(a){return a.itens.reduce(function(s,i){return s+saldoItem(i)*i
 function totalPedido(p){var a=ata(p.ata);return p.itens.reduce(function(s,x){return s+x.q*itemDaAta(a,x.c).p;},0);}
 function escopoSec(){return S.papel==='sec'?S.sec:(S.papel==='ges'&&S.ent!=='todas'?S.ent:null);}
 function podeAprovar(){return S.papel==='fin'||S.papel==='ges';}
-function podeEmitir(p){return !!ME&&p.uid===ME.id&&(S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec));}
+function podeEmitir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
 function podeConferir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
 function podeCancelar(p){
   if(S.papel==='con'||S.papel==='cmp'||S.papel==='tec')return false;
@@ -2154,13 +2154,13 @@ function cartaoAta(a){
   return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span> '+(dv<=90?'<span class="pill p-aguardando">Vence em '+dv+' dias</span>':'')+'<div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo de '+brl(totalAta(a))+'</div></div></div><div class="barra" role="img" aria-label="'+pc+'% consumido"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div><div class="small muted">'+pc+'% consumido · vigência até '+fmtD(a.fim)+'</div></div>';
 }
 
-function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(ehAdmin()?'<div style="margin-top:12px"><button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Gestor Geral ou o Técnico precisa carregar as atas.')+'</div>';}
+function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(S.papel==='tec'?'<div style="margin-top:12px"><button class="btn" data-act="novaAta">Cadastrar ata</button> <button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Técnico precisa cadastrar as atas.')+'</div>';}
 function viewAtas(){
-  return cabPag('Atas','Todas as atas e contratos, com o saldo de cada item sempre atualizado.',atas.length+' vigentes')+(atas.length?'':semAtas())+atas.map(function(a){
+  return cabPag('Atas','Todas as atas e contratos, com o saldo de cada item sempre atualizado.',atas.length+' vigentes')+(atas.length?(S.papel==='tec'?'<div style="margin-bottom:14px"><button class="btn" data-act="novaAta">Cadastrar ata</button></div>':''):semAtas())+atas.map(function(a){
     var aberta=S.ataAberta===a.id,usado=totalAta(a)-saldoAta(a),pc=Math.round(usado/totalAta(a)*100);
     return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span><div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div><div class="small muted" style="margin-top:4px">Vigência até '+fmtD(a.fim)+' · valor total '+brl(totalAta(a))+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo · '+pc+'% usado</div></div></div>'+
     '<div class="barra"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div>'+
-    '<button class="btn sec peq" data-act="ata" data-id="'+a.id+'" aria-expanded="'+aberta+'">'+(aberta?'Esconder itens':'Ver '+a.itens.length+' itens')+'</button>'+
+    (S.papel==='tec'?'<button class="btn cinza peq" data-act="editarAta" data-id="'+a.id+'">Corrigir</button> ':'')+'<button class="btn sec peq" data-act="ata" data-id="'+a.id+'" aria-expanded="'+aberta+'">'+(aberta?'Esconder itens':'Ver '+a.itens.length+' itens')+'</button>'+
     (aberta?campoBusca(a,filtraItens(a).length)+'<div class="rolagem" style="margin-top:12px;max-height:60vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Preço</th><th class="d">Saldo</th><th class="d">Teto</th><th class="d">Usado</th></tr></thead><tbody>'+filtraItens(a).map(function(i){return '<tr><td>'+esc(i.d)+'<div class="small muted">'+esc(i.un)+'</div></td><td class="d">'+brl(i.p)+'</td><td class="d"><b>'+saldoItem(i).toLocaleString('pt-BR')+'</b></td><td class="d">'+i.teto.toLocaleString('pt-BR')+'</td><td class="d">'+i.usado.toLocaleString('pt-BR')+'</td></tr>';}).join('')+'</tbody></table></div>':'')+'</div>';}).join('');
 }
 
@@ -2174,7 +2174,7 @@ function passos(p){
 function cardPedido(p){
   var a=ata(p.ata),ex=p.st==='aguardando'?excede(p):[],acoes='';
   if(p.st==='aguardando'&&podeAprovar())acoes='<button class="btn peq" data-act="aprovar" data-id="'+p.id+'"'+(ex.length?' disabled':'')+'>Aprovar pedido</button><button class="btn neg peq" data-act="recusar" data-id="'+p.id+'">Recusar</button>';
-  if(p.st==='aprovado'&&podeEmitir(p))acoes='<button class="btn peq" data-act="emitir" data-id="'+p.id+'">Emitir e assinar a OF</button>';
+  if(p.st==='aprovado'&&podeEmitir(p))acoes='<button class="btn peq" data-act="emitir" data-id="'+p.id+'">Emitir a OF</button>';
   if(p.st==='ordem'&&podeConferir(p))acoes='<button class="btn peq" data-act="conferir" data-id="'+p.id+'">Conferir entrega</button>';
   if(podeCancelar(p))acoes+='<button class="btn cinza peq" data-act="cancelar" data-id="'+p.id+'">Cancelar pedido</button>';
   if(p.ord)acoes+='<button class="btn sec peq" data-act="ordem" data-id="'+p.id+'">Ver ordem '+esc(p.ord)+'</button>';
@@ -2185,7 +2185,7 @@ function cardPedido(p){
    (ex.length?'<div class="nota warn">'+ic('aviso')+'<span>Quantidade acima do saldo da ata em '+ex.length+' item(ns). Peça à secretaria para revisar o pedido.</span></div>':'')+
    (p.st==='recusado'?'<div class="nota bad">'+ic('aviso')+'<span><b>Recusado'+(p.quem?' por '+esc(p.quem):'')+(p.quando?' em '+fmtD(p.quando):'')+'.</b> Motivo: '+esc(p.motivo||'não informado')+'</span></div>':'')+
    (p.st==='cancelado'?'<div class="nota cinza">'+ic('aviso')+'<span><b>Cancelado por '+esc(p.quem||'—')+(p.quando?' em '+fmtD(p.quando):'')+'.</b> Motivo: '+esc(p.motivo||'não informado')+(p.devolvido?' O saldo reservado ('+p.devolvido+' un.) voltou para a ata.':'')+'</span></div>':'')+
-   (p.st==='aprovado'?'<div class="nota cinza">'+ic('relogio')+'<span>Processo concluído. Última etapa: a Secretaria de '+esc(p.sec)+' emite e assina a OF, que então segue para o fornecedor.'+(ME&&p.uid!==ME.id&&(S.papel==='sec'||S.papel==='ges')?' Quem assina é quem fez o pedido: '+esc(p.por)+'.':'')+(S.papel==='cmp'?' O Setor de Compras só acompanha.':'')+'</span></div>':'')+
+   (p.st==='aprovado'?'<div class="nota cinza">'+ic('relogio')+'<span>Processo concluído. Última etapa: a Secretaria de '+esc(p.sec)+' emite a OF, carimba, assina e envia ao fornecedor.'+(S.papel==='cmp'?' O Setor de Compras só acompanha.':'')+'</span></div>':'')+
    (p.st==='entregue'?'<div class="nota ok">'+ic('certo')+'<span>'+(p.dev?'Entrega conferida. '+p.dev+' un. que não chegaram voltaram ao saldo da ata.':'Entrega conferida: tudo chegou.')+'</span></div>':'')+
    (acoes?'<div class="acoes">'+acoes+'</div>':'')+'</div>';
 }
@@ -2222,15 +2222,15 @@ function viewGuia(){
   }
   function aba(n,t){return '<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div class="kpi" style="box-shadow:none;border:none;padding:0"><div class="ic">'+ic(n)+'</div></div><div><div style="font-weight:800">'+t[0]+'</div><div class="muted" style="font-size:14px">'+t[1]+'</div></div></div>';}
   return cabPag('Como funciona','O caminho de um pedido e o papel de cada pessoa, em linguagem simples.','Guia rápido')+
-   '<h2 style="margin-top:0">O caminho de um pedido</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Secretaria<br>faz o pedido</li><li class="feito">Gestor de Contratos<br>aprova</li><li class="feito">Secretaria<br>emite e assina a OF</li><li class="feito">Secretaria<br>confere a entrega</li></ol>'+
-   '<div class="small muted" style="margin-top:6px">A OF só é emitida no fim do processo, depois da aprovação: sai em nome da secretaria que pediu, com uma única assinatura (o profissional solicitante, com o nº da carteira), e então é enviada ao fornecedor. O Setor de Compras só acompanha. Cada etapa fica registrada, com data e responsável. O saldo da ata é reservado na aprovação e corrigido na conferência da entrega.</div></div>'+
+   '<h2 style="margin-top:0">O caminho de um pedido</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Secretaria<br>faz o pedido</li><li class="feito">Gestor de Contratos<br>aprova</li><li class="feito">Secretaria<br>emite a OF</li><li class="feito">Secretaria<br>confere a entrega</li></ol>'+
+   '<div class="small muted" style="margin-top:6px">A OF só é emitida no fim do processo, depois da aprovação, em nome da secretaria que pediu. O profissional responsável ou o secretário carimba e assina o documento impresso, que então é enviado ao fornecedor. O Setor de Compras só acompanha. Cada etapa fica registrada, com data e responsável. O saldo da ata é reservado na aprovação e corrigido na conferência da entrega.</div></div>'+
    '<h2>Como entrar no sistema</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Gestor Geral<br>envia o link</li><li class="feito">Funcionário<br>cria a conta</li><li class="feito">Gestor<br>aceita e define o cargo</li><li class="feito">Acesso<br>liberado</li></ol><div class="small muted" style="margin-top:6px">Só funcionários da prefeitura entram. O link vale por alguns dias, que o gestor escolhe (3, 7, 15 ou 30), e pode ser cancelado a qualquer momento. Ninguém usa o sistema sem a aprovação do Gestor Geral, que pode mudar o cargo ou desativar um acesso quando quiser.</div></div>'+
    '<h2>Cada pessoa no sistema</h2><div class="grade">'+
-   papel('Técnico do sistema','Suporte','Tudo, para configurar e dar suporte.',['<b>Convida</b> a equipe, aceita cadastros e define os cargos, inclusive o do Gestor Geral.','Carrega as atas de exemplo.'],'fazer, aprovar, assinar, conferir ou cancelar pedidos.')+
+   papel('Técnico do sistema','Suporte','Tudo, para configurar e dar suporte.',['<b>Convida</b> a equipe, aceita cadastros e define os cargos, inclusive o do Gestor Geral.','<b>Cadastra e corrige as atas</b>.'],'fazer, aprovar, assinar, conferir ou cancelar pedidos.')+
    papel('Gestor Geral','Controla tudo','Tudo: todas as secretarias, atas, pedidos, saldos e a equipe.',['<b>Fiscaliza</b> o sistema inteiro e pode <b>entrar em qualquer secretaria</b> para ver como ela vê.','Aprova, recusa, cancela e emite ordens, como o Gestor de Contratos e as Secretarias.','<b>Convida</b> a equipe por link, <b>aceita os cadastros</b> e ajusta o cargo de cada um.'],'perder o controle: nenhum acesso é liberado sem a aprovação dele. Pode haver mais de um Gestor Geral (por exemplo, um suplente), e sempre fica pelo menos um ativo.')+
-   papel('Secretaria','Saúde, Educação ou Assistência Social','Só os pedidos da sua própria secretaria e o saldo das atas.',['Cria um <b>novo pedido</b>: escolhe a ata, digita as quantidades e justifica.','Acompanha em que etapa o pedido está.','No fim do processo, <b>emite e assina a ordem de fornecimento (OF)</b> do pedido aprovado. A assinatura é única: o profissional que pediu, com o número da carteira. A OF segue então para o fornecedor.','<b>Confere a entrega</b>: digita o que chegou. O que faltou volta ao saldo da ata.'],'aprovar o próprio pedido, ver os pedidos das outras secretarias nem pertencer a mais de uma secretaria. Só cancela os pedidos dela que ainda não têm ordem emitida.')+
+   papel('Secretaria','Saúde, Educação ou Assistência Social','Só os pedidos da sua própria secretaria e o saldo das atas.',['Cria um <b>novo pedido</b>: escolhe a ata, digita as quantidades e justifica.','Acompanha em que etapa o pedido está.','No fim do processo, <b>emite a ordem de fornecimento (OF)</b> do pedido aprovado, informa o endereço de entrega e quem vai assinar, imprime, carimba, assina e envia ao fornecedor.','<b>Confere a entrega</b>: digita o que chegou. O que faltou volta ao saldo da ata.'],'aprovar o próprio pedido, ver os pedidos das outras secretarias nem pertencer a mais de uma secretaria. Só cancela os pedidos dela que ainda não têm ordem emitida.')+
    papel('Gestor de Contratos','Autoriza o gasto','Tudo: todas as secretarias, todas as atas, saldos e o consumo de cada secretaria.',['<b>Aprova ou recusa</b> os pedidos recebidos.','Ao aprovar, o saldo da ata já fica reservado.','Acompanha atas perto do vencimento e o consumo por secretaria.'],'aprovar um pedido que passa do saldo da ata: o botão fica bloqueado e a secretaria é avisada.')+
-   papel('Setor de Compras','Acompanha a compra','Tudo, como o Gestor de Contratos, com foco nos pedidos já aprovados.',['Acompanha os pedidos aprovados e as ordens emitidas pelas secretarias.','Consulta as atas, os fornecedores, preços e saldos.','Acompanha a entrega até a conferência.'],'aprovar ou cancelar pedidos, nem emitir a ordem de fornecimento: quem emite e assina é a secretaria que pediu.')+
+   papel('Setor de Compras','Acompanha a compra','Tudo, como o Gestor de Contratos, com foco nos pedidos já aprovados.',['Acompanha os pedidos aprovados e as ordens emitidas pelas secretarias.','Consulta as atas, os fornecedores, preços e saldos.','Acompanha a entrega até a conferência.'],'aprovar ou cancelar pedidos, nem emitir a ordem de fornecimento: quem emite é a secretaria que pediu.')+
    papel('Somente consulta','Fiscalização','Tudo, em modo leitura: atas, saldos, pedidos e histórico.',['Acompanha e confere o que acontece, sem alterar nada.'],'aprovar, emitir, cancelar ou criar pedidos.')+'</div>'+
    '<h2>Cada aba</h2><div class="grade">'+
    aba('painel',['Painel','Resumo geral: saldo disponível, pedidos aguardando, atas vencendo, consumo das atas e de cada secretaria.'])+
@@ -2279,6 +2279,7 @@ function viewLogin(){
 
 function modal(){
   var m=S.modal;if(!m)return '';
+  if(m.tipo==='ata')return modalAta(m);
   if(m.tipo==='cart'){
     return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="Carteira profissional"><div class="caixa" data-stop="1"><h1 style="font-size:22px">Carteira profissional</h1><p class="sub" style="margin-bottom:14px">'+esc(usuarioDe(m.id).nome)+'. O número sai na assinatura da OF.</p><div class="campo"><label for="cartv">Número</label><input type="text" id="cartv" data-ch="cartv" maxlength="40" value="'+esc(m.valor)+'"></div><div class="acoes"><button class="btn" data-act="salvarCart">Salvar</button><button class="btn sec" data-act="fechar">Voltar</button></div></div></div>';
   }
@@ -2292,12 +2293,7 @@ function modal(){
      '<div class="acoes"><button class="btn" data-act="confirmarEnvio">Confirmar e enviar</button><button class="btn sec" data-act="fechar">Voltar e corrigir</button></div></div></div>';
   }
   var p=pedidos.filter(function(x){return x.id===m.id;})[0];if(!p)return '';var a=ata(p.ata);
-  if(m.tipo==='ordem'||m.tipo==='assinar'){
-    var prev=m.tipo==='assinar';
-    return '<div class="modal" data-act="fechar" role="dialog" aria-modal="true" aria-label="Ordem de fornecimento"><div class="caixa" data-stop="1"><div class="doc"><div class="brasao"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px">'+IC.marca+'</svg></div><h3>ORDEM DE FORNECIMENTO Nº '+(prev?'(gerado ao assinar)':esc(p.ord))+'</h3>'+(prev?'<div class="cab" style="color:#A35D07;font-weight:700;margin-bottom:4px">PRÉVIA · ainda não assinada</div>':'')+'<div class="cab" style="color:#A35D07;font-weight:700;margin-bottom:4px">DOCUMENTO DE TESTE, SEM VALOR</div><div class="cab">Prefeitura de Itaquitinga · Secretaria de '+esc(p.sec)+'</div>'+
-    '<p style="font-size:13px;line-height:1.6;margin:0 0 12px"><b>Fornecedor:</b> '+esc(a.forn)+'<br><b>Ata de registro de preços:</b> '+esc(a.num)+'<br><b>Secretaria requisitante:</b> '+esc(p.sec)+'<br><b>Pedido:</b> '+p.id+'<br><b>Emitida em:</b> '+(prev?fmtD(hojeLocal()):(p.assEm?fmtD(p.assEm):'—'))+'</p>'+
-    '<div class="rolagem"><table><thead><tr><th>Descrição</th><th class="d">Qtd</th><th class="d">V. unit.</th><th class="d">Total</th></tr></thead><tbody>'+p.itens.map(function(x){var i=itemDaAta(a,x.c);return '<tr><td>'+esc(i.d)+'</td><td class="d">'+x.q+'</td><td class="d">'+brl(i.p)+'</td><td class="d">'+brl(x.q*i.p)+'</td></tr>';}).join('')+'</tbody></table></div><p style="text-align:right;font-size:14px"><b>Total: '+brl(totalPedido(p))+'</b></p><div class="ass"><div><b>'+esc(p.por||'—')+'</b><br>Carteira profissional nº '+esc(cartDe(p)||'não informado')+'<br>Solicitante · Secretaria de '+esc(p.sec)+(prev?'':'<br>Assinado eletronicamente'+(p.assEm?' em '+fmtD(p.assEm):''))+'</div></div></div>'+(prev?(cartDe(p)?'<div class="nota cinza">'+ic('guia')+'<span>Ao assinar, a OF é emitida em nome da Secretaria de '+esc(p.sec)+', com a assinatura única de '+esc(p.por)+' (carteira nº '+esc(cartDe(p))+'). Nesta versão de teste, o sistema ainda não envia a OF ao fornecedor.</span></div>':'<div class="nota bad">'+ic('aviso')+'<span>'+esc(p.por||'O solicitante')+' não tem o nº da carteira profissional no cadastro. Sem ele a OF não pode ser assinada.</span></div>')+'<div class="acoes" style="border:none"><button class="btn" data-act="assinar"'+(cartDe(p)?'':' disabled')+'>Assinar a OF</button><button class="btn sec" data-act="fechar">Voltar</button></div>':'<div class="acoes" style="border:none;padding-top:0"><button class="btn sec" data-act="fechar">Fechar</button></div>')+'</div></div>';
-  }
+  if(m.tipo==='ordem'||m.tipo==='assinar')return modalOF(m,p,a);
   if(m.tipo==='cancelar'||m.tipo==='recusar'){
     var cancel=m.tipo==='cancelar',ok=(m.motivo||'').trim().length>=10;
     var reservado=(p.st==='aprovado'||p.st==='ordem');
@@ -2374,8 +2370,8 @@ app.addEventListener('click',function(e){
   else if(act==='cancelar'){S.modal={tipo:'cancelar',id:id,motivo:''};}
   else if(act==='confirmarmotivo'){var mm=S.modal,mt=(mm.motivo||'').trim();if(mt.length<10)return;
     fazer(function(){return encerrar(mm.id,mm.tipo==='cancelar'?'cancelado':'recusado',mt);},'Pedido '+mm.id+(mm.tipo==='cancelar'?' cancelado.':' recusado.')+' A justificativa ficou registrada.');return;}
-  else if(act==='emitir'){S.modal={tipo:'assinar',id:id};}
-  else if(act==='assinar'){var ia=S.modal.id;fazer(function(){return assinar(ia);},'OF assinada por '+ME.nome+'.',function(){S.modal={tipo:'ordem',id:ia};});return;}
+  else if(act==='emitir'){abrirOF(id);}
+
   else if(act==='receber'){var m=S.modal,pp=pedidos.filter(function(x){return x.id===m.id;})[0],rec={},dev=0;
     pp.itens.forEach(function(x){var q=m.rec[x.c]!=null?parseInt(m.rec[x.c],10)||0:x.q;q=Math.max(0,Math.min(q,x.q));rec[x.c]=q;dev+=x.q-q;});
     fazer(function(){return receber(pp.id,rec);},dev?'Entrega conferida. '+dev+' un. voltaram ao saldo da ata.':'Entrega conferida: tudo chegou.');return;}
@@ -2411,6 +2407,107 @@ app.addEventListener('change',function(e){
   render();
 });
 // ---------- Ligação com o Firebase ----------
+// ----- OF: quem assina e onde entregar -----
+function ultimaOF(sec,tipo){return pedidos.filter(function(p){return p.sec===sec&&p.ord&&p.entrega&&(!tipo||tipoAss(p.assCargo)===tipo);}).sort(function(a,b){return a.ord<b.ord?1:-1;})[0];}
+function tipoAss(c){return /^secret[aá]ri/i.test(c||'')?'secretario':'profissional';}
+function camposAss(sec,tipo,p){var u=ultimaOF(sec,tipo);
+  if(tipo==='secretario')return {tipo:tipo,nome:u?u.assNome:'',cargo:u?u.assCargo:'Secretário(a) de '+sec,reg:u?u.assReg:''};
+  return {tipo:tipo,nome:p.por||'',cargo:u&&u.assNome===p.por?u.assCargo:'',reg:p.cart||''};}
+function abrirOF(id){var p=pedidos.filter(function(x){return x.id===id;})[0],u=ultimaOF(p.sec),m=camposAss(p.sec,'profissional',p);m.tipo='assinar';m.quem='profissional';m.id=id;m.entrega=u?u.entrega:'';m.erro='';S.modal=m;}
+function emitirOF(){
+  var m=S.modal,d={nome:(m.nome||'').trim(),cargo:(m.cargo||'').trim(),reg:(m.reg||'').trim(),entrega:(m.entrega||'').trim()};
+  m.erro=d.nome.length<3?'Informe o nome de quem vai assinar.':d.cargo.length<3?'Informe o cargo ou a profissão.':(m.quem==='profissional'&&!d.reg)?'Informe o nº do registro profissional.':d.entrega.length<5?'Informe o endereço de entrega.':'';
+  if(m.erro){render();return;}
+  var id=m.id;fazer(function(){return assinar(id,d);},'OF emitida. Imprima, carimbe e assine antes de enviar ao fornecedor.',function(){S.modal={tipo:'ordem',id:id};});
+}
+function folhaOF(p,a,prev,d){
+  var linhas=p.itens.map(function(x){var i=itemDaAta(a,x.c);return '<tr><td>'+x.c+'</td><td>'+esc(i.d)+'<br><small>'+esc(i.un)+'</small></td><td class="d">'+x.q.toLocaleString('pt-BR')+'</td><td class="d">'+brl(i.p)+'</td><td class="d">'+brl(x.q*i.p)+'</td></tr>';}).join('');
+  return '<div class="doc"><h3>ORDEM DE FORNECIMENTO Nº '+(prev?'(gerado ao emitir)':esc(p.ord))+'</h3><div class="cab" style="color:#A35D07;font-weight:700;margin-bottom:4px">DOCUMENTO DE TESTE, SEM VALOR</div><div class="cab">Prefeitura de Itaquitinga · Secretaria de '+esc(p.sec)+'</div>'+
+   '<p style="font-size:13px;line-height:1.7;margin:0 0 12px"><b>Fornecedor:</b> '+esc(a.forn)+(a.cnpj?' · CNPJ '+esc(a.cnpj):'')+'<br><b>Ata de registro de preços:</b> '+esc(a.num)+' · '+esc(a.obj)+'<br><b>Pedido:</b> '+p.id+'<br><b>Emitida em:</b> '+(prev?fmtD(hojeLocal()):(p.assEm?fmtD(p.assEm):'—'))+'<br><b>Local de entrega:</b> '+esc(d.entrega||'—')+'</p>'+
+   '<p style="font-size:13px;margin:0 0 10px">Solicitamos o fornecimento dos itens abaixo, nas condições da ata.</p>'+
+   '<table><thead><tr><th>Item</th><th>Descrição</th><th class="d">Qtd</th><th class="d">V. unit.</th><th class="d">Total</th></tr></thead><tbody>'+linhas+'</tbody></table><p style="text-align:right;font-size:14px"><b>Total: '+brl(totalPedido(p))+'</b></p>'+
+   '<div class="ass" style="margin-top:64px"><div><b>'+esc(d.nome||'—')+'</b><br>'+esc(d.cargo||'')+(d.reg?'<br>Registro nº '+esc(d.reg):'')+'<br><small>Carimbo e assinatura</small></div></div></div>';
+}
+function modalOF(m,p,a){
+  var prev=m.tipo==='assinar',corpo='';
+  var campo=function(k,rot,ph){return '<div class="campo"><label for="of-'+k+'">'+rot+'</label><input type="text" id="of-'+k+'" data-of="'+k+'" maxlength="'+(k==='entrega'?300:120)+'" value="'+esc(m[k]||'')+'" placeholder="'+(ph||'')+'"></div>';};
+  if(prev)corpo='<h1 style="font-size:22px">Emitir a OF</h1><p class="sub" style="margin-bottom:14px">'+p.id+' · quem vai carimbar e assinar, e onde entregar.</p><div class="form-g" style="margin-bottom:16px"><div class="campo"><label for="of-quem">Quem assina</label><select id="of-quem" data-of="quem"><option value="profissional"'+(m.quem==='profissional'?' selected':'')+'>Profissional responsável</option><option value="secretario"'+(m.quem==='secretario'?' selected':'')+'>Secretário(a)</option></select></div>'+campo('nome','Nome completo')+campo('cargo','Cargo ou profissão',m.quem==='profissional'?'Ex.: Nutricionista':'')+campo('reg',m.quem==='profissional'?'Nº do registro profissional':'Matrícula (opcional)')+campo('entrega','Endereço de entrega','Rua, número, bairro e ponto de referência')+(m.erro?'<div class="nota bad" role="alert" style="margin:0">'+ic('aviso')+'<span>'+esc(m.erro)+'</span></div>':'')+'<button class="btn" data-act="emitirOF">Emitir a OF</button><button class="btn sec" data-act="fechar">Voltar</button></div>';
+  var d=prev?{nome:m.nome,cargo:m.cargo,reg:m.reg,entrega:m.entrega}:{nome:p.assNome,cargo:p.assCargo,reg:p.assReg,entrega:p.entrega};
+  return '<div class="modal" role="dialog" aria-modal="true" aria-label="Ordem de fornecimento"><div class="caixa" data-stop="1">'+corpo+(prev?'':folhaOF(p,a,false,d)+'<div class="acoes" style="border:none"><button class="btn" data-act="imprimir">Imprimir ou salvar em PDF</button><button class="btn sec" data-act="fechar">Fechar</button></div>')+'</div></div>';
+}
+
+// ----- Cadastro de atas (só o Técnico) -----
+function numBR(t){t=String(t||'').replace(/R\$|\s/g,'');if(!t)return NaN;if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN;}
+function lerItens(txt){
+  var itens=[],erros=[],vistos={},linhas=String(txt||'').split(/\r?\n/).filter(function(l){return l.trim();});
+  linhas.forEach(function(l,n){
+    var c=l.split(l.indexOf('\t')>=0?'\t':';').map(function(x){return x.trim();});
+    var cod=numBR(c[0]),q=numBR(c[3]),pr=numBR(c[4]),us=c[5]?numBR(c[5]):0,onde='Linha '+(n+1)+': ';
+    if(n===0&&isNaN(cod)&&isNaN(q))return; // cabeçalho
+    if(c.length<5||c.length>6)return erros.push(onde+'preciso de 5 ou 6 colunas, vieram '+c.length+'.');
+    if(!(cod>0&&cod%1===0))return erros.push(onde+'o número do item não é válido.');
+    if(vistos[cod])return erros.push(onde+'o item '+cod+' está repetido.');
+    if(!c[1])return erros.push(onde+'falta a descrição.');
+    if(!(q>0&&q%1===0))return erros.push(onde+'a quantidade deve ser um número inteiro.');
+    if(!(pr>0))return erros.push(onde+'o preço não é válido.');
+    if(!(us>=0&&us<=q&&us%1===0))return erros.push(onde+'o "já consumido" deve ser inteiro e não passar da quantidade.');
+    vistos[cod]=true;itens.push({c:cod,d:c[1],un:c[2]||'UN',p:Math.round(pr*10000)/10000,teto:q,usado:us});
+  });
+  if(!itens.length&&!erros.length)erros.push('Cole pelo menos um item.');
+  if(itens.length>500)erros.push('O limite é de 500 itens por ata.');
+  return {itens:itens,erros:erros};
+}
+function abrirAta(id){
+  var a=id?ata(id):null,n=function(v){return String(v).replace('.',',');};
+  S.modal={tipo:'ata',id:id||null,num:a?a.num:'',forn:a?a.forn:'',cnpj:a?a.cnpj:'',obj:a?a.obj:'',fim:a?a.fim:'',travada:!!(a&&a.travada),conferido:null,erros:[],excluir:false,
+    itens:a?a.base.map(function(i){return [i.c,i.d,i.un,i.teto,n(i.p),i.usado].join('\t');}).join('\n'):''};
+}
+function modalAta(m){
+  var campo=function(k,rot,tipo,ph){return '<div class="campo"><label for="ata-'+k+'">'+rot+'</label><input type="'+(tipo||'text')+'" id="ata-'+k+'" data-ata="'+k+'" value="'+esc(m[k])+'" placeholder="'+(ph||'')+'"></div>';};
+  var conf='';
+  if(m.conferido){var tot=m.conferido.reduce(function(s,i){return s+i.teto*i.p;},0);conf='<div class="nota ok" style="margin:0">'+ic('certo')+'<span><b>'+m.conferido.length+' itens, total '+brl(tot)+'.</b> Compare com a ata e salve.</span></div><div class="rolagem" style="max-height:30vh;overflow:auto"><table class="itens"><thead><tr><th>Item</th><th class="d">Qtd</th><th class="d">Preço</th><th class="d">Consumido</th></tr></thead><tbody>'+m.conferido.map(function(i){return '<tr><td>'+i.c+'. '+esc(i.d)+'<div class="small muted">'+esc(i.un)+'</div></td><td class="d">'+i.teto.toLocaleString('pt-BR')+'</td><td class="d">'+brl(i.p)+'</td><td class="d">'+i.usado.toLocaleString('pt-BR')+'</td></tr>';}).join('')+'</tbody></table></div><button class="btn" data-act="salvarAta">Salvar a ata</button>';}
+  return '<div class="modal" role="dialog" aria-modal="true" aria-label="Cadastro de ata"><div class="caixa" data-stop="1"><h1 style="font-size:22px">'+(m.id?'Corrigir ata':'Cadastrar ata')+'</h1><div class="form-g" style="margin-top:12px">'+campo('num','Número da ata','text','012/2026')+campo('forn','Fornecedor')+campo('cnpj','CNPJ do fornecedor (opcional)')+campo('obj','Objeto','text','Gêneros alimentícios')+campo('fim','Vigente até','date')+
+   (m.travada?'<div class="nota warn" style="margin:0">'+ic('aviso')+'<span>Esta ata já tem pedido aprovado. Os itens não podem mais ser alterados.</span></div>':'<div class="campo"><label for="ata-itens">Itens (copie do Excel e cole aqui)</label><textarea id="ata-itens" data-ata="itens" rows="8" spellcheck="false" style="white-space:pre;overflow:auto;font-family:monospace">'+esc(m.itens)+'</textarea><div class="small muted" style="margin-top:4px">Colunas nesta ordem: item, descrição, unidade, quantidade, preço unitário e, se houver, já consumido. Digitando à mão, separe com ponto e vírgula: 1;Arroz;KG;5000;4,28</div></div>')+
+   (m.erros.length?'<div class="nota bad" role="alert" style="margin:0">'+ic('aviso')+'<span>'+m.erros.slice(0,6).map(esc).join('<br>')+(m.erros.length>6?'<br>e mais '+(m.erros.length-6):'')+'</span></div>':'')+conf+
+   (m.conferido?'':'<button class="btn" data-act="conferirAta">Conferir</button>')+
+   (m.id&&!m.travada?'<button class="btn neg" data-act="excluirAta">'+(m.excluir?'Clique de novo para excluir':'Excluir esta ata')+'</button>':'')+'<button class="btn sec" data-act="fechar">Voltar</button></div></div></div>';
+}
+function conferirAta(){
+  var m=S.modal,er=[];
+  if(!m.num.trim()||!m.forn.trim()||!m.obj.trim())er.push('Preencha número, fornecedor e objeto.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(m.fim))er.push('Informe a data de vigência.');
+  var r=m.travada?{itens:ata(m.id).base,erros:[]}:lerItens(m.itens);
+  m.erros=er.concat(r.erros);m.conferido=m.erros.length?null:r.itens;render();
+}
+function salvarAta(){
+  var m=S.modal,d={num:m.num.trim(),forn:m.forn.trim(),cnpj:m.cnpj.trim(),obj:m.obj.trim(),fim:m.fim},id=m.id;
+  if(!m.travada)d.itens=m.conferido;
+  fazer(function(){if(id)return FB.upd(R('atas',id),d);d.reservas={};return FB.set(FB.doc(C('atas')),d);},'Ata '+d.num+' salva.');
+}
+function excluirAta(){
+  var m=S.modal;
+  if(pedidos.some(function(p){return p.ata===m.id;})){m.erros=['Há pedidos nesta ata. Ela não pode ser excluída.'];render();return;}
+  if(!m.excluir){m.excluir=true;render();return;}
+  fazer(function(){return FB.del(R('atas',m.id));},'Ata excluída.');
+}
+app.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;var act=t.getAttribute('data-act');
+  if(act==='novaAta'){abrirAta();render();}
+  else if(act==='editarAta'){abrirAta(t.getAttribute('data-id'));render();}
+  else if(act==='conferirAta')conferirAta();
+  else if(act==='salvarAta')salvarAta();
+  else if(act==='excluirAta')excluirAta();
+  else if(act==='emitirOF')emitirOF();
+  else if(act==='imprimir')window.print();
+});
+app.addEventListener('input',function(e){
+  var t=e.target,k=t.getAttribute('data-of');if(k&&k!=='quem'){S.modal[k]=t.value;return;}
+  var a=t.getAttribute('data-ata');if(a){S.modal[a]=t.value;if(S.modal.conferido){S.modal.conferido=null;render();}}
+});
+app.addEventListener('change',function(e){
+  if(e.target.getAttribute('data-of')!=='quem')return;var m=S.modal,p=pedidos.filter(function(x){return x.id===m.id;})[0],c=camposAss(p.sec,e.target.value,p);
+  m.quem=e.target.value;m.nome=c.nome;m.cargo=c.cargo;m.reg=c.reg;m.erro='';render();
+});
 var CONFIG={apiKey:'AIzaSyAO882QVVWOmcwR2Afp8Y8vRXb3bppy9mI',authDomain:'gestao-control.firebaseapp.com',projectId:'gestao-control',storageBucket:'gestao-control.firebasestorage.app',messagingSenderId:'45116317768',appId:'1:45116317768:web:e8d4246df5e3839728787d'};
 var ouvintes=[],DONO='layltoncf@gmail.com';
 function ehAdmin(){return S.papel==='ges'||S.papel==='tec';}
@@ -2462,20 +2559,20 @@ function aprovar(id){return FB.tx(DB,function(tx){return lerPedido(tx,id,['aguar
   tx.update(R('pedidos',id),{st:'aprovado',aprovPor:ME.nome,aprovEm:FB.agora()});reserva(tx,p.ata,id,p.itens);});});});}
 function encerrar(id,st,mot){return FB.tx(DB,function(tx){return lerPedido(tx,id,st==='recusado'?['aguardando']:['aguardando','aprovado','ordem']).then(function(p){
   tx.update(R('pedidos',id),{st:st,motivo:mot,quem:ME.nome,quando:FB.agora()});if(p.st!=='aguardando')reserva(tx,p.ata,id,FB.apagar());});});}
-function assinar(id){return FB.tx(DB,function(tx){return lerPedido(tx,id,['aprovado']).then(function(){return numero(tx,'of','OF').then(function(n){
-  n.gravar();tx.update(R('pedidos',id),{st:'ordem',ord:n.id,assEm:FB.agora(),cart:ME.cart});});});});}
+function assinar(id,d){return FB.tx(DB,function(tx){return lerPedido(tx,id,['aprovado']).then(function(){return numero(tx,'of','OF').then(function(n){
+  n.gravar();tx.update(R('pedidos',id),{st:'ordem',ord:n.id,assEm:FB.agora(),assNome:d.nome,assCargo:d.cargo,assReg:d.reg,entrega:d.entrega});});});});}
 function receber(id,rec){return FB.tx(DB,function(tx){return lerPedido(tx,id,['ordem']).then(function(p){
   tx.update(R('pedidos',id),{st:'entregue',recebido:rec,confPor:ME.nome,confEm:FB.agora()});reserva(tx,p.ata,id,rec);});});}
 
 // O usado de cada item = o que já vinha consumido na ata + as reservas dos pedidos.
 function montaAta(id,x){
   var us={};Object.keys(x.reservas||{}).forEach(function(p){var r=x.reservas[p];Object.keys(r).forEach(function(c){us[c]=(us[c]||0)+r[c];});});
-  return {id:id,num:x.num,forn:x.forn,obj:x.obj,fim:x.fim,itens:x.itens.map(function(i){return {c:i.c,d:i.d,un:i.un,p:i.p,teto:i.teto,usado:i.usado+(us[i.c]||0)};})};
+  return {id:id,num:x.num,forn:x.forn,cnpj:x.cnpj||'',obj:x.obj,fim:x.fim,base:x.itens,travada:Object.keys(x.reservas||{}).length>0,itens:x.itens.map(function(i){return {c:i.c,d:i.d,un:i.un,p:i.p,teto:i.teto,usado:i.usado+(us[i.c]||0)};})};
 }
 function montaPedido(id,x){
   var its=Object.keys(x.itens).map(function(c){return {c:+c,q:x.itens[c]};}).sort(function(a,b){return a.c-b.c;}),tot=0,rec=0;
   its.forEach(function(i){tot+=i.q;rec+=x.recebido?x.recebido[i.c]||0:0;});
-  return {id:id,sec:x.sec,uid:x.uid,por:x.por,cart:x.cart,ata:x.ata,itens:its,just:x.just,st:x.st,em:dataTs(x.criadoEm)||hojeLocal(),ord:x.ord||null,assEm:dataTs(x.assEm),
+  return {id:id,sec:x.sec,uid:x.uid,por:x.por,cart:x.cart,assNome:x.assNome||x.por,assCargo:x.assCargo||'',assReg:x.assReg!=null?x.assReg:(x.cart||''),entrega:x.entrega||'',ata:x.ata,itens:its,just:x.just,st:x.st,em:dataTs(x.criadoEm)||hojeLocal(),ord:x.ord||null,assEm:dataTs(x.assEm),
     motivo:x.motivo,quem:x.quem,quando:dataTs(x.quando),devolvido:x.st==='cancelado'&&x.aprovEm?tot:0,dev:x.recebido?tot-rec:0};
 }
 function ouvir(q,fn){ouvintes.push(FB.snap(q,function(s){fn(s);if(ME&&!S.tela&&!S.ocupado)render();},function(e){if(ME)flash(erroTxt(e),true);}));}
