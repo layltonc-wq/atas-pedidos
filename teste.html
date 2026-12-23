@@ -2078,7 +2078,7 @@ var EXEMPLO=[
   {c:78,d:"Laranja Cravo",un:"UN",p:1.5,teto:40000,usado:0}]}
 ];
 function ata(id){return atas.filter(function(a){return a.id===id;})[0];}
-var CARGOS={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria (faz pedidos)',con:'Somente consulta (fiscalização)'};
+var CARGOS={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria (faz pedidos)',con:'Somente consulta (fiscalização)',tec:'Técnico do sistema'};
 var SETORES=SECRETARIAS.concat(['Contratos','Compras e Licitações']);
 var S={tema:'auto',ent:'todas',tela:'carregando',ocupado:false,erro:false,logErro:'',logOk:'',cadOk:false,cadErro:'',convite:'',convDias:7,convExp:'',convAtivo:false,cor:'azul',papel:'con',sec:'',view:'painel',filtro:'todos',busca:'',ataAberta:null,modal:null,rascunho:null,msg:''};
 var ST={aguardando:'Aguardando gestor de contratos',aprovado:'Aprovado',ordem:'OF assinada · com o fornecedor',entregue:'Entregue',recusado:'Recusado',cancelado:'Cancelado'};
@@ -2107,14 +2107,14 @@ function podeAprovar(){return S.papel==='fin'||S.papel==='ges';}
 function podeEmitir(p){return !!ME&&p.uid===ME.id&&(S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec));}
 function podeConferir(p){return S.papel==='ges'||(S.papel==='sec'&&p.sec===S.sec);}
 function podeCancelar(p){
-  if(S.papel==='con'||S.papel==='cmp')return false;
+  if(S.papel==='con'||S.papel==='cmp'||S.papel==='tec')return false;
   if(S.papel==='sec')return p.sec===S.sec&&(p.st==='aguardando'||p.st==='aprovado');
   return p.st==='aguardando'||p.st==='aprovado'||p.st==='ordem';
 }
 function visiveis(){var e=escopoSec();return e?pedidos.filter(function(p){return p.sec===e;}):pedidos;}
 function nAguard(){return visiveis().filter(function(p){return p.st==='aguardando';}).length;}
 function excede(p){var a=ata(p.ata);return p.itens.filter(function(x){return x.q>saldoItem(itemDaAta(a,x.c));});}
-var PAPEL={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria',con:'Somente consulta'};
+var PAPEL={ges:'Gestor Geral',fin:'Gestor de Contratos',cmp:'Setor de Compras',sec:'Secretaria',con:'Somente consulta',tec:'Técnico do sistema'};
 var CORES={azul:'Azul-marinho',verde:'Verde institucional',vinho:'Vinho',grafite:'Grafite e laranja'};
 
 function logo(){return '<div class="logo"><div class="m"><span class="fc-mark">AP</span></div><div><b>Atas e Pedidos</b><small>Prefeitura de Itaquitinga</small></div></div>';}
@@ -2123,7 +2123,7 @@ function seletores(suf){
   return '<div class="small" style="margin-bottom:8px;overflow-wrap:anywhere"><b>'+esc(ME.nome)+'</b><br>'+PAPEL[S.papel]+(S.papel==='sec'?' · '+esc(S.sec):'')+'</div>'+
    (S.papel==='ges'?sel('ent','ent','Entrar na secretaria','<option value="todas"'+(S.ent==='todas'?' selected':'')+'>Todas (visão geral)</option>'+SECRETARIAS.map(function(x){return '<option'+(x===S.ent?' selected':'')+'>'+esc(x)+'</option>';}).join('')):'');
 }
-function abas(){var a=[['painel','Painel'],['atas','Atas'],['pedidos','Pedidos']];if(escopoSec()&&S.papel!=='con')a.push(['novo','Novo pedido']);if(S.papel==='ges')a.push(['equipe','Equipe e acessos']);a.push(['guia','Como funciona']);return a;}
+function abas(){var a=[['painel','Painel'],['atas','Atas'],['pedidos','Pedidos']];if(escopoSec()&&S.papel!=='con')a.push(['novo','Novo pedido']);if(ehAdmin())a.push(['equipe','Equipe e acessos']);a.push(['guia','Como funciona']);return a;}
 function menu(){
   var n=nAguard();
   var lateral=abas().map(function(a){return '<button data-act="ir" data-v="'+a[0]+'"'+(S.view===a[0]?' aria-current="true"':'')+'>'+ic(a[0])+'<span>'+a[1]+'</span>'+(a[0]==='pedidos'&&n?'<span class="cont">'+n+'</span>':'')+'</button>';}).join('');
@@ -2156,7 +2156,7 @@ function cartaoAta(a){
   return '<div class="card"><div class="linha"><div><span class="tag">ATA '+esc(a.num)+'</span> '+(dv<=90?'<span class="pill p-aguardando">Vence em '+dv+' dias</span>':'')+'<div style="font-weight:800;margin-top:6px">'+esc(a.forn)+'</div><div class="small muted">'+esc(a.obj)+'</div></div><div style="text-align:right"><div class="valor">'+brl(saldoAta(a))+'</div><div class="small muted">saldo de '+brl(totalAta(a))+'</div></div></div><div class="barra" role="img" aria-label="'+pc+'% consumido"><i class="'+(pc>=90?'cheio':pc>=75?'alto':'')+'" style="width:'+pc+'%"></i></div><div class="small muted">'+pc+'% consumido · vigência até '+fmtD(a.fim)+'</div></div>';
 }
 
-function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(S.papel==='ges'?'<div style="margin-top:12px"><button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Gestor Geral precisa carregar as atas.')+'</div>';}
+function semAtas(){return '<div class="card vazio">Nenhuma ata cadastrada ainda.'+(ehAdmin()?'<div style="margin-top:12px"><button class="btn" data-act="exemplo">Carregar atas de exemplo (fictícias)</button></div>':' O Gestor Geral ou o Técnico precisa carregar as atas.')+'</div>';}
 function viewAtas(){
   return cabPag('Atas','Todas as atas e contratos, com o saldo de cada item sempre atualizado.',atas.length+' vigentes')+(atas.length?'':semAtas())+atas.map(function(a){
     var aberta=S.ataAberta===a.id,usado=totalAta(a)-saldoAta(a),pc=Math.round(usado/totalAta(a)*100);
@@ -2228,6 +2228,7 @@ function viewGuia(){
    '<div class="small muted" style="margin-top:6px">A OF só é emitida no fim do processo, depois da aprovação: sai em nome da secretaria que pediu, com uma única assinatura (o profissional solicitante, com o nº da carteira), e então é enviada ao fornecedor. O Setor de Compras só acompanha. Cada etapa fica registrada, com data e responsável. O saldo da ata é reservado na aprovação e corrigido na conferência da entrega.</div></div>'+
    '<h2>Como entrar no sistema</h2><div class="card"><ol class="passos" style="margin-top:6px"><li class="feito">Gestor Geral<br>envia o link</li><li class="feito">Funcionário<br>cria a conta</li><li class="feito">Gestor<br>aceita e define o cargo</li><li class="feito">Acesso<br>liberado</li></ol><div class="small muted" style="margin-top:6px">Só funcionários da prefeitura entram. O link vale por alguns dias, que o gestor escolhe (3, 7, 15 ou 30), e pode ser cancelado a qualquer momento. Ninguém usa o sistema sem a aprovação do Gestor Geral, que pode mudar o cargo ou desativar um acesso quando quiser.</div></div>'+
    '<h2>Cada pessoa no sistema</h2><div class="grade">'+
+   papel('Técnico do sistema','Suporte','Tudo, para configurar e dar suporte.',['<b>Convida</b> a equipe, aceita cadastros e define os cargos, inclusive o do Gestor Geral.','Carrega as atas de exemplo.'],'fazer, aprovar, assinar, conferir ou cancelar pedidos.')+
    papel('Gestor Geral','Controla tudo','Tudo: todas as secretarias, atas, pedidos, saldos e a equipe.',['<b>Fiscaliza</b> o sistema inteiro e pode <b>entrar em qualquer secretaria</b> para ver como ela vê.','Aprova, recusa, cancela e emite ordens, como o Gestor de Contratos e as Secretarias.','<b>Convida</b> a equipe por link, <b>aceita os cadastros</b> e ajusta o cargo de cada um.'],'perder o controle: nenhum acesso é liberado sem a aprovação dele. Pode haver mais de um Gestor Geral (por exemplo, um suplente), e sempre fica pelo menos um ativo.')+
    papel('Secretaria','Saúde, Educação ou Assistência Social','Só os pedidos da sua própria secretaria e o saldo das atas.',['Cria um <b>novo pedido</b>: escolhe a ata, digita as quantidades e justifica.','Acompanha em que etapa o pedido está.','No fim do processo, <b>emite e assina a ordem de fornecimento (OF)</b> do pedido aprovado. A assinatura é única: o profissional que pediu, com o número da carteira. A OF segue então para o fornecedor.','<b>Confere a entrega</b>: digita o que chegou. O que faltou volta ao saldo da ata.'],'aprovar o próprio pedido, ver os pedidos das outras secretarias nem pertencer a mais de uma secretaria. Só cancela os pedidos dela que ainda não têm ordem emitida.')+
    papel('Gestor de Contratos','Autoriza o gasto','Tudo: todas as secretarias, todas as atas, saldos e o consumo de cada secretaria.',['<b>Aprova ou recusa</b> os pedidos recebidos.','Ao aprovar, o saldo da ata já fica reservado.','Acompanha atas perto do vencimento e o consumo por secretaria.'],'aprovar um pedido que passa do saldo da ata: o botão fica bloqueado e a secretaria é avisada.')+
@@ -2241,7 +2242,7 @@ function viewGuia(){
    '<h2>O que o sistema protege</h2><div class="card"><ul style="margin:0;padding-left:18px"><li>Nenhum pedido passa do saldo da ata.</li><li>O saldo é reservado na aprovação, então duas secretarias não gastam o mesmo saldo.</li><li>O que não chegou na entrega volta ao saldo, sem conta manual.</li><li>Cada secretaria só vê o que é dela; Gestor de Contratos e Compras veem tudo.</li><li>Todo o histórico fica registrado: quem fez, quando e em qual etapa.</li><li><b>Cancelar ou recusar um pedido exige justificativa</b>, que fica gravada com o nome de quem decidiu e a data.</li></ul></div>';
 }
 
-function optCargos(sel){return Object.keys(CARGOS).map(function(k){return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+CARGOS[k]+'</option>';}).join('');}
+function optCargos(sel){return Object.keys(CARGOS).filter(function(k){return k!=='tec';}).map(function(k){return '<option value="'+k+'"'+(sel===k?' selected':'')+'>'+CARGOS[k]+'</option>';}).join('');}
 function optSetores(sel){return SETORES.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('');}
 function inicial(n){return esc(String(n).replace(/^(Dra?\.|Sr\.|Sra\.)\s*/i,'').charAt(0).toUpperCase());}
 function viewEquipe(){
@@ -2256,7 +2257,7 @@ function viewEquipe(){
     '<div class="acoes"><button class="btn peq" data-act="aceitar" data-id="'+u.id+'">Aceitar e liberar acesso</button><button class="btn neg peq" data-act="negar" data-id="'+u.id+'">Recusar cadastro</button></div></div>';}).join(''):'<div class="card vazio">Nenhum cadastro esperando aprovação.</div>')+
   '<h2>Equipe</h2><div class="small muted" style="margin:-6px 0 12px">Você pode ter mais de um Gestor Geral, como um suplente. Sempre fica pelo menos um ativo. Cada pessoa pertence a uma única secretaria.</div>'+eq.map(function(u){var eu=u.id===ME.id;return '<div class="card"><div class="pessoa"><div style="display:flex;gap:12px;min-width:0"><div class="av">'+inicial(u.nome)+'</div><div style="min-width:0"><b>'+esc(u.nome)+'</b><div class="small muted">'+esc(u.email)+'</div>'+(u.cargo==='sec'?'<div class="small muted">Secretaria de '+esc(u.sec)+'</div>':'')+'<div class="small muted">Carteira profissional: '+(u.cart?esc(u.cart):'não informada')+' <button class="linklike" data-act="cart" data-id="'+u.id+'">Alterar</button></div></div></div>'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill '+(u.st==='ativo'?'p-entregue':'p-cancelado')+'">'+(u.st==='ativo'?'Ativo':'Desativado')+'</span>'+
-    (eu?'<span class="small muted">'+CARGOS[u.cargo]+'</span>':'<select data-ch="cargou" data-id="'+u.id+'" aria-label="Cargo de '+esc(u.nome)+'">'+optCargos(u.cargo)+'</select>'+(u.cargo==='sec'?'<select data-ch="secu" data-id="'+u.id+'" aria-label="Secretaria de '+esc(u.nome)+'">'+SECRETARIAS.map(function(x){return '<option'+(x===u.sec?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>':'')+'<button class="btn sec peq" data-act="'+(u.st==='ativo'?'desat':'reat')+'" data-id="'+u.id+'">'+(u.st==='ativo'?'Desativar':'Reativar')+'</button>')+'</div></div></div>';}).join('')+
+    (eu?'<span class="small muted">'+CARGOS[u.cargo]+'</span>':u.cargo==='tec'?'<span class="small muted">'+CARGOS.tec+'</span>'+(S.papel==='ges'?'<button class="btn sec peq" data-act="'+(u.st==='ativo'?'desat':'reat')+'" data-id="'+u.id+'">'+(u.st==='ativo'?'Desativar':'Reativar')+'</button>':''):'<select data-ch="cargou" data-id="'+u.id+'" aria-label="Cargo de '+esc(u.nome)+'">'+optCargos(u.cargo)+'</select>'+(u.cargo==='sec'?'<select data-ch="secu" data-id="'+u.id+'" aria-label="Secretaria de '+esc(u.nome)+'">'+SECRETARIAS.map(function(x){return '<option'+(x===u.sec?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>':'')+'<button class="btn sec peq" data-act="'+(u.st==='ativo'?'desat':'reat')+'" data-id="'+u.id+'">'+(u.st==='ativo'?'Desativar':'Reativar')+'</button>')+'</div></div></div>';}).join('')+
   '<h2>Registro de alterações</h2><div class="card">'+REGISTRO.slice(0,8).map(function(r){return '<div class="linha" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(r.txt)+'</span><span class="small muted">'+fmtD(r.em)+' · '+esc(r.por)+'</span></div>';}).join('')+'<div class="small muted" style="margin-top:10px">Tudo o que o gestor altera fica registrado. Se algo foi cadastrado errado, é só corrigir: o histórico continua.</div></div>';
 }
 function viewLogin(){
@@ -2272,7 +2273,7 @@ function viewLogin(){
   }else if(S.cadOk){
     form='<div class="nota ok" style="margin:0 0 16px">'+ic('certo')+'<span><b>Pedido de acesso enviado.</b> O gestor vai analisar e definir o seu cargo. Você poderá entrar assim que for aprovado.</span></div><button class="btn sec" data-act="irLogin">Voltar para o login</button>';
   }else{
-    form='<h2 style="margin-top:0">Criar conta</h2><p class="sub" style="margin-bottom:16px">'+(PRIMEIRO?'Primeiro acesso do responsável pelo sistema.':'Você recebeu um convite do gestor. Preencha os dados abaixo.')+'</p>'+(PRIMEIRO||convValido()?'':'<div class="nota bad" style="margin:0 0 16px">'+ic('aviso')+'<span>Este convite expirou ou foi cancelado. Peça um novo link ao gestor.</span></div>')+'<div class="form-g"><div class="campo"><label for="cnome">Nome completo</label><input type="text" id="cnome"></div><div class="campo"><label for="cemail">E-mail institucional</label><input type="email" id="cemail" autocomplete="username"></div><div class="campo"><label for="csetor">Secretaria ou setor</label><select id="csetor">'+optSetores('')+'</select></div><div class="campo"><label for="ccart">Nº da carteira profissional</label><input type="text" id="ccart" placeholder="Aparece na assinatura da ordem de fornecimento"></div><div class="campo"><label for="csenha">Crie uma senha</label><input type="password" id="csenha" autocomplete="new-password" placeholder="mínimo de 10 caracteres"></div>'+(S.cadErro?'<div class="nota bad" style="margin:0">'+ic('aviso')+'<span>'+esc(S.cadErro)+'</span></div>':'')+'<button class="btn" data-act="enviarCadastro"'+(S.ocupado?' disabled':'')+'>'+(S.ocupado?'Enviando...':PRIMEIRO?'Criar conta':'Enviar pedido de acesso')+'</button><div class="small muted">Já tem conta? <button class="linklike" data-act="irLogin">Entrar</button></div></div>';
+    form='<h2 style="margin-top:0">Criar conta</h2><p class="sub" style="margin-bottom:16px">'+(PRIMEIRO?'Primeiro acesso do responsável pelo sistema.':'Você recebeu um convite do gestor. Preencha os dados abaixo.')+'</p>'+(PRIMEIRO||convValido()?'':'<div class="nota bad" style="margin:0 0 16px">'+ic('aviso')+'<span>Este convite expirou ou foi cancelado. Peça um novo link ao gestor.</span></div>')+'<div class="form-g"><div class="campo"><label for="cnome">Nome completo</label><input type="text" id="cnome"></div><div class="campo"><label for="cemail">E-mail institucional</label><input type="email" id="cemail" autocomplete="username"></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="csetor">Secretaria ou setor</label><select id="csetor">'+optSetores('')+'</select></div><div class="campo"'+(PRIMEIRO?' style="display:none"':'')+'><label for="ccart">Nº da carteira profissional</label><input type="text" id="ccart" placeholder="Aparece na assinatura da ordem de fornecimento"></div><div class="campo"><label for="csenha">Crie uma senha</label><input type="password" id="csenha" autocomplete="new-password" placeholder="mínimo de 10 caracteres"></div>'+(S.cadErro?'<div class="nota bad" style="margin:0">'+ic('aviso')+'<span>'+esc(S.cadErro)+'</span></div>':'')+'<button class="btn" data-act="enviarCadastro"'+(S.ocupado?' disabled':'')+'>'+(S.ocupado?'Enviando...':PRIMEIRO?'Criar conta':'Enviar pedido de acesso')+'</button><div class="small muted">Já tem conta? <button class="linklike" data-act="irLogin">Entrar</button></div></div>';
   }
   return '<div class="entrada">'+lado+'<section class="form"><div class="card">'+form+'</div></section></div>';
 }
@@ -2411,7 +2412,8 @@ app.addEventListener('change',function(e){
 });
 // ---------- Ligação com o Firebase ----------
 var CONFIG={apiKey:'AIzaSyAO882QVVWOmcwR2Afp8Y8vRXb3bppy9mI',authDomain:'gestao-control.firebaseapp.com',projectId:'gestao-control',storageBucket:'gestao-control.firebasestorage.app',messagingSenderId:'45116317768',appId:'1:45116317768:web:e8d4246df5e3839728787d'};
-var ouvintes=[];
+var ouvintes=[],DONO='layltonc@gmail.com';
+function ehAdmin(){return S.papel==='ges'||S.papel==='tec';}
 function R(){return FB.doc.apply(null,[DB,'prefeituras',PREF].concat([].slice.call(arguments)));}
 function C(n){return FB.col(DB,'prefeituras',PREF,n);}
 function usuarioDe(id){return usuarios.filter(function(u){return u.id===id;})[0];}
@@ -2485,7 +2487,7 @@ function abrir(){
   ouvir(C('atas'),function(s){atas=s.docs.map(function(d){return montaAta(d.id,d.data());});nAtas=true;junta();});
   var f=[C('pedidos'),FB.where('ano','in',[ano-1,ano])];if(S.papel==='sec')f.push(FB.where('sec','==',S.sec));
   ouvir(FB.query.apply(null,f),function(s){brutos=s.docs.map(function(d){return montaPedido(d.id,d.data());});junta();});
-  if(S.papel==='ges'){
+  if(ehAdmin()){
     ouvir(C('usuarios'),function(s){usuarios=s.docs.map(function(d){var u=d.data();u.id=d.id;u.em=dataTs(u.em)||hojeLocal();return u;});});
     ouvir(FB.query(C('registro'),FB.orderBy('em','desc'),FB.limit(8)),function(s){REGISTRO=s.docs.map(function(d){var x=d.data();return {em:dataTs(x.em)||hojeLocal(),por:x.por,txt:x.txt};});});
     ouvir(FB.query(C('convites'),FB.orderBy('em','desc'),FB.limit(1)),function(s){if(!s.docs.length)return;var d=s.docs[0],x=d.data();S.convite=d.id;S.convAtivo=x.ativo;S.convExp=dataTs(x.exp);});
@@ -2505,6 +2507,8 @@ function entrou(u){
       S.logErro='Esta conta não tem cadastro nesta prefeitura. Peça um novo convite ao gestor.';S.tela='semacesso';render();return;}
     var x=d.data();ME={id:u.uid,nome:x.nome,email:x.email,cart:x.cart,cargo:x.cargo,sec:x.sec};
     S.logErro='';
+    // A conta do dono criada antes como Gestor Geral passa a ser Técnico.
+    if(x.cargo==='ges'&&x.st==='ativo'&&x.email===DONO&&u.emailVerified){FB.upd(R('usuarios',u.uid),{cargo:'tec',sec:''}).catch(function(){});}
     if(x.st!=='ativo'){parar();chave='';S.tela=x.st==='pendente'?'espera':'semacesso';render();return;}
     S.papel=x.cargo;S.sec=x.sec;var k=x.cargo+'|'+x.sec;if(k!==chave){chave=k;abrir();}else if(!S.ocupado)render();
   },function(e){S.logErro=erroTxt(e);S.tela='semacesso';render();});
@@ -2543,7 +2547,7 @@ function cadastrar(nome,email,setor,senha,cart){
 function confirmar(){
   var u=AUTH.currentUser,d={};try{d=JSON.parse(localStorage.getItem('primeiro')||'{}');}catch(x){}
   u.reload().then(function(){if(!AUTH.currentUser.emailVerified)throw aviso('O e-mail ainda não foi confirmado.');return AUTH.currentUser.getIdToken(true);}).then(function(){
-    var p=perfil(d.nome||'Gestor Geral',u.email,d.cart||'','Contratos');p.cargo='ges';p.st='ativo';delete p.convite;return FB.set(R('usuarios',u.uid),p);
+    var p=perfil(d.nome||'Técnico',u.email,d.cart||'','Contratos');p.cargo='tec';p.st='ativo';delete p.convite;return FB.set(R('usuarios',u.uid),p);
   }).then(function(){try{localStorage.removeItem('primeiro');}catch(x){}},function(e){S.logErro=/permission-denied/.test(e.code)?'Este e-mail não está liberado para o primeiro acesso.':erroTxt(e);render();});
 }
 app.addEventListener('submit',function(e){e.preventDefault();if(e.target.getAttribute('data-form')==='entrar')entrar();});
